@@ -1,0 +1,207 @@
+[
+  {
+    "id": "explorador",
+    "nombre": "Explorador",
+    "descripcion": "Explora mundos y descubre secretos.",
+    "generos": [
+      "Aventura"
+    ],
+    "ritmo": "equilibrado",
+    "foco": "historia",
+    "tags": [
+      "explorar"
+    ],
+    "dificultad": "Fácil",
+    "imagen": "assets/img/juegos/aventura.jpg",
+    "niveles": 10,
+    "recompensa": 100
+  },
+  {
+    "id": "brain-challenge",
+    "nombre": "Brain Challenge",
+    "descripcion": "Pon a prueba tu lógica.",
+    "generos": [
+      "Puzzles"
+    ],
+    "ritmo": "relajado",
+    "foco": "gameplay",
+    "tags": [
+      "pensar",
+      "reto"
+    ],
+    "dificultad": "Medio",
+    "imagen": "assets/img/juegos/puzzle.jpg",
+    "niveles": 12,
+    "recompensa": 150
+  },
+  {
+    "id": "speed-rush",
+    "nombre": "Speed Rush",
+    "descripcion": "Runner medieval infinito: guía al caballero, esquiva obstáculos, recoge monedas y supera tu récord.",
+    "generos": [
+      "Carreras"
+    ],
+    "ritmo": "rapido",
+    "foco": "gameplay",
+    "tags": [
+      "reto",
+      "competitivo"
+    ],
+    "dificultad": "Medio",
+    "imagen": "assets/img/juegos/carreras.jpg",
+    "niveles": "Infinito",
+    "recompensa": 180
+  },
+  {
+    "id": "dark-house",
+    "nombre": "Dark House",
+    "descripcion": "¿Te atreves a entrar?",
+    "generos": [
+      "Terror"
+    ],
+    "ritmo": "equilibrado",
+    "foco": "historia",
+    "tags": [
+      "explorar",
+      "pensar"
+    ],
+    "dificultad": "Difícil",
+    "imagen": "assets/img/juegos/terror.jpg",
+    "niveles": 20,
+    "recompensa": 250
+  },
+  {
+    "id": "kingdom-war",
+    "nombre": "Kingdom War",
+    "descripcion": "Construye, planea y conquista.",
+    "generos": [
+      "Estrategia"
+    ],
+    "ritmo": "relajado",
+    "foco": "gameplay",
+    "tags": [
+      "pensar",
+      "reto"
+    ],
+    "dificultad": "Difícil",
+    "imagen": "assets/img/juegos/estrategia.jpg",
+    "niveles": 20,
+    "recompensa": 300
+  },
+  {
+    "id": "memoria-cosmica",
+    "nombre": "Memoria Cósmica",
+    "descripcion": "Encuentra las parejas y supera desafíos de memoria.",
+    "generos": [
+      "Puzzles",
+      "Estrategia"
+    ],
+    "ritmo": "relajado",
+    "foco": "gameplay",
+    "tags": [
+      "pensar",
+      "relajarse"
+    ],
+    "dificultad": "Fácil",
+    "imagen": "assets/img/juegos/pac.webp",
+    "niveles": 10,
+    "recompensa": 100
+  },
+  {
+    "id": "reflejos-neon",
+    "nombre": "Reflejos Neón",
+    "descripcion": "Reacciona rápidamente y supera diferentes desafíos.",
+    "generos": [
+      "Acción",
+      "Carreras"
+    ],
+    "ritmo": "rapido",
+    "foco": "gameplay",
+    "tags": [
+      "reto",
+      "competitivo"
+    ],
+    "dificultad": "Medio",
+    "imagen": "assets/img/juegos/carreras.jpg",
+    "niveles": 15,
+    "recompensa": 150
+  },
+  {
+    "id": "misterio-oscuro",
+    "nombre": "Misterio Oscuro",
+    "descripcion": "Explora una mansión abandonada y descubre sus secretos.",
+    "generos": [
+      "Terror",
+      "Aventura"
+    ],
+    "ritmo": "equilibrado",
+    "foco": "historia",
+    "tags": [
+      "explorar",
+      "pensar"
+    ],
+    "dificultad": "Difícil",
+    "imagen": "assets/img/juegos/terror.jpg",
+    "niveles": 20,
+    "recompensa": 250
+  },
+  {
+    "id": "desafio-estrategico",
+    "nombre": "Desafío Estratégico",
+    "descripcion": "Planifica tus movimientos y supera diferentes retos.",
+    "generos": [
+      "Estrategia",
+      "Puzzles"
+    ],
+    "ritmo": "relajado",
+    "foco": "gameplay",
+    "tags": [
+      "pensar",
+      "reto"
+    ],
+    "dificultad": "Medio",
+    "imagen": "assets/img/juegos/estrategia.jpg",
+    "niveles": 12,
+    "recompensa": 180
+  },
+  {
+    "id": "aventura-perdida",
+    "nombre": "Aventura Perdida: El Reino de los Cristales",
+    "descripcion": "Explora escenarios 3D, recoge cristales, supera plataformas y restaura el reino en diez niveles.",
+    "generos": [
+      "Aventura",
+      "Plataformas"
+    ],
+    "ritmo": "equilibrado",
+    "foco": "gameplay",
+    "tags": [
+      "explorar",
+      "reto",
+      "saltos",
+      "plataformas",
+      "cristales"
+    ],
+    "dificultad": "Progresiva",
+    "imagen": "assets/img/juegos/aventura.jpg",
+    "niveles": 10,
+    "recompensa": 300
+  },
+  {
+    "id": "metal-slug-mini",
+    "nombre": "Metal Slug Mini",
+    "descripcion": "Acción arcade run & gun con cuatro niveles y modo cooperativo local u online.",
+    "generos": [
+      "Acción"
+    ],
+    "ritmo": "rapido",
+    "foco": "gameplay",
+    "tags": [
+      "reto",
+      "competitivo"
+    ],
+    "dificultad": "Media",
+    "imagen": "assets/img/juegos/metal-slug-mini.svg",
+    "niveles": 4,
+    "recompensa": 0
+  }
+]

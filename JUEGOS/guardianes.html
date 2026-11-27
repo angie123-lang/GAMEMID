@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guardianes de la Corona</title>
+  <style>
+    :root{--gold:#dcbf83;--ink:#09080d}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:#fff4dc;font-family:Georgia,"Times New Roman",serif}
+    button{font-family:inherit}
+    #game{position:relative;width:100vw;height:100vh;background:#111}
+    canvas{display:block;width:100%;height:100%}
+    #hud{position:absolute;z-index:5;left:clamp(14px,3vw,38px);right:clamp(14px,3vw,38px);top:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+    .hudBlock{width:min(330px,43vw)}
+    .levelTitle{margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:3px;text-shadow:0 2px 5px #000}
+    .bar{height:16px;padding:2px;border:1px solid rgba(239,211,153,.85);background:rgba(10,8,12,.72);box-shadow:0 4px 16px rgba(0,0,0,.7);transform:skew(-7deg);overflow:hidden}
+    .fill{height:100%;width:100%;background:linear-gradient(90deg,#70202a,#bb4133,#dba85d);transition:width .18s}
+    #bossWrap{display:none;text-align:right}
+    #bossFill{margin-left:auto;background:linear-gradient(90deg,#51305d,#96506c,#d8b65f)}
+    #bossName{height:20px;margin-bottom:6px;font-size:11px;text-transform:uppercase;letter-spacing:3px;text-shadow:0 2px 5px #000}
+    #stats{position:absolute;z-index:5;left:clamp(14px,3vw,38px);bottom:22px;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 5px #000;pointer-events:none}
+    #toast{position:absolute;z-index:8;left:50%;top:18%;width:100%;transform:translate(-50%,-50%) scale(.96);text-align:center;font-size:clamp(30px,6vw,68px);letter-spacing:9px;text-transform:uppercase;opacity:0;text-shadow:0 5px 22px #000;transition:.35s}
+    #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    #menu,#pause{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(7,6,12,.97),rgba(7,6,12,.18),rgba(7,6,12,.97))}
+    #pause{display:none;background:rgba(7,6,12,.72)}
+    .panel{text-align:center;width:min(760px,92vw);padding:38px 28px}
+    h1{margin:0;font-size:clamp(44px,8vw,92px);line-height:.86;text-transform:uppercase;letter-spacing:7px;text-shadow:0 7px 0 #30201d,0 12px 30px #000}
+    h1 span{display:block;margin-top:20px;color:var(--gold);font-size:.38em;letter-spacing:12px}
+    .panel p{max-width:560px;margin:24px auto 28px;color:#d7cbb6;line-height:1.6}
+    button.main{border:1px solid #dec28a;background:linear-gradient(#754632,#3c211d);color:#fff1d5;padding:14px 36px;font-size:16px;font-weight:bold;text-transform:uppercase;letter-spacing:3px;cursor:pointer;box-shadow:0 8px 24px #000,inset 0 0 12px rgba(255,230,170,.12)}
+    button.main:hover{filter:brightness(1.16);transform:translateY(-1px)}
+    .controls{margin-top:24px;font-size:11px;letter-spacing:2px;color:#aaa08d}
+    #mobile{position:absolute;z-index:7;display:none;left:16px;right:16px;bottom:18px;justify-content:space-between;pointer-events:none}
+    .dpad,.actions{display:flex;gap:9px}
+    #mobile button{pointer-events:auto;width:58px;height:58px;padding:0;border:1px solid rgba(220,191,131,.75);border-radius:50%;background:rgba(40,29,28,.75);color:#fff1d5;font-size:20px}
+    @media (max-width:900px),(pointer:coarse){#mobile{display:flex}.controls{display:none}#stats{bottom:88px}}
+  </style>
+</head>
+<body>
+  <div id="game">
+    <canvas id="canvas"></canvas>
+    <div id="hud">
+      <div class="hudBlock">
+        <div class="levelTitle" id="levelTitle">Nivel I · Bosque maldito</div>
+        <div class="bar"><div class="fill" id="hpFill"></div></div>
+      </div>
+      <div class="hudBlock" id="bossWrap">
+        <div id="bossName">Guardián</div>
+        <div class="bar"><div class="fill" id="bossFill"></div></div>
+      </div>
+    </div>
+    <div id="stats">Puntaje 0 · 0/0</div>
+    <div id="toast">NIVEL I</div>
+    <div id="menu">
+      <div class="panel">
+        <h1>Guardianes<span>de la Corona</span></h1>
+        <p>Recorre los cuatro reinos, derrota a sus guardianes y recupera la corona antes de que tu vida se agote.</p>
+        <button class="main" id="start">Comenzar</button>
+        <div class="controls">MOVER A D / ← → · SALTAR W / ESPACIO · ATACAR J / X · PAUSA ESC</div>
+      </div>
+    </div>
+    <div id="pause"><div class="panel"><h1>Pausa</h1><button class="main" id="resume">Continuar</button></div></div>
+    <div id="mobile">
+      <div class="dpad"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button></div>
+      <div class="actions"><button data-key="ArrowUp">▲</button><button data-key="KeyJ">⚔</button></div>
+    </div>
+  </div>
+  <script>
+    const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+    const menu=document.getElementById('menu'),pausePanel=document.getElementById('pause');
+    let W=innerWidth,H=innerHeight,ground=0,last=0,running=false,paused=false;
+    function resize(){
+      const dpr=Math.min(devicePixelRatio||1,2);
+      W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);ground=H*.78;
+    }
+    addEventListener('resize',resize);resize();
+    const keys={};
+    addEventListener('keydown',e=>{
+      keys[e.code]=true;
+      if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault();
+      if(e.code==='Escape'&&running)togglePause();
+    });
+    addEventListener('keyup',e=>keys[e.code]=false);
+    document.querySelectorAll('[data-key]').forEach(b=>{
+      const code=b.dataset.key;
+      b.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true});
+      b.addEventListener('pointerup',()=>keys[code]=false);
+      b.addEventListener('pointercancel',()=>keys[code]=false);
+      b.addEventListener('pointerleave',()=>keys[code]=false);
+    });
+    function load(src){const i=new Image();i.src=src;return i}
+    function sheet(src,cols,rows=1){return {img:load(src),cols,rows}}
+
+    const levels=[
+      {name:'Bosque maldito',normal:'img/sonas normales/background 1',bossBg:'img/sonas jefes/background 1',enemy:'img/zombie/Zombie Man',attack:'Attack_1.png',cols:{idle:8,walk:8,attack:5},bossName:'Rey Esqueleto',bossKind:'skeleton'},
+      {name:'Ciudad de las sombras',normal:'img/sonas normales/background 2',bossBg:'img/sonas jefes/background 2',enemy:'img/soldado/Soldier_2',attack:'Attack.png',cols:{idle:9,walk:8,attack:4},bossName:'Conde Vampiro',bossKind:'vampire'},
+      {name:'Templo prohibido',normal:'img/sonas normales/background 3',bossBg:'img/sonas jefes/background 3',enemy:'img/zombie/Zombie Woman',attack:'Attack_1.png',cols:{idle:5,walk:7,attack:4},bossName:'Gorgona de Piedra',bossKind:'gorgon'},
+      {name:'La cumbre maldita',normal:'img/sonas normales/background 4',bossBg:'img/sonas jefes/background 4',enemy:'img/soldado/Soldier_3',attack:'Attacck.png',cols:{idle:7,walk:8,attack:5},bossName:'Minotauro',bossKind:'minotaur'}
+    ];
+    const hero={
+      x:100,y:0,vx:0,vy:0,w:66,h:100,health:100,attack:0,invulnerable:0,dir:1,frame:0,time:0,onGround:false,
+      idle:sheet('img/caballero/Knight_1/Idle.png',4),
+      run:sheet('img/caballero/Knight_1/Run.png',7),
+      attack:sheet('img/caballero/Knight_1/Attack 1.png',5)
+    };
+    let levelIndex=0,background=[],enemies=[],boss=null,particles=[],score=0,killed=0,targetKills=0,levelLocked=false,levelChanging=false;
+
+    function loadBackgrounds(){
+      background=[];const d=levels[levelIndex];
+      const counts=[5,6,5,6];
+      for(let n=1;n<=counts[levelIndex];n++)background.push(load(`${d.normal}/${n}.png`));
+    }
+    function setLevel(i){
+      levelIndex=i;loadBackgrounds();enemies=[];boss=null;particles=[];levelLocked=false;levelChanging=false;
+      hero.x=100;hero.y=ground-hero.h;hero.vx=0;hero.vy=0;hero.health=100;hero.attack=0;hero.invulnerable=0;
+      targetKills=5+i*2;killed=0;
+      document.getElementById('levelTitle').textContent=`Nivel ${['I','II','III','IV'][i]} · ${levels[i].name}`;
+      document.getElementById('hpFill').style.width='100%';
+      document.getElementById('bossWrap').style.display='none';
+      for(let n=0;n<targetKills;n++)enemies.push(makeEnemy(n));
+      showToast(`NIVEL ${['I','II','III','IV'][i]}`);
+      updateStats();
+    }
+    function makeEnemy(n){
+      const d=levels[levelIndex];
+      const imgs={
+        idle:sheet(`${d.enemy}/Idle.png`,d.cols.idle),
+        walk:sheet(`${d.enemy}/Walk.png`,d.cols.walk),
+        attack:sheet(`${d.enemy}/${d.attack}`,d.cols.attack)
+      };
+      const maxHp=30+levelIndex*10;
+      return {x:Math.min(W-100,W*.55+n*105),y:ground-80,w:58,h:80,vx:0,health:maxHp,maxHealth:maxHp,frame:0,time:0,imgs,dir:-1,attackCooldown:0,dead:false,hurt:0};
+    }
+    function makeBoss(){
+      const d=levels[levelIndex];let imgs;
+      if(d.bossKind==='skeleton'){
+        imgs={
+          seqIdle:Array.from({length:18},(_,n)=>load(`img/jefe 1/Skeleton_Warrior_1/PNG/PNG Sequences/Idle Blinking/0_Skeleton_Warrior_Idle Blinking_${String(n).padStart(3,'0')}.png`)),
+          seqAttack:Array.from({length:12},(_,n)=>load(`img/jefe 1/Skeleton_Warrior_1/PNG/PNG Sequences/Slashing/0_Skeleton_Warrior_Slashing_${String(n).padStart(3,'0')}.png`)),
+          seqWalk:Array.from({length:12},(_,n)=>load(`img/jefe 1/Skeleton_Warrior_1/PNG/PNG Sequences/Running/0_Skeleton_Warrior_Running_${String(n).padStart(3,'0')}.png`))
+        };
+      }else if(d.bossKind==='vampire'){
+        imgs={idle:sheet('img/jefe 2/PNG/Vampires2/With_shadow/Vampires2_Idle_with_shadow.png',1),walk:sheet('img/jefe 2/PNG/Vampires2/With_shadow/Vampires2_Run_with_shadow.png',1),attack:sheet('img/jefe 2/PNG/Vampires2/With_shadow/Vampires2_Attack_with_shadow.png',3)};
+      }else if(d.bossKind==='gorgon'){
+        imgs={idle:sheet('img/jefe 3/Gorgon_2/Idle.png',7),walk:sheet('img/jefe 3/Gorgon_2/Run.png',7),attack:sheet('img/jefe 3/Gorgon_2/Attack_2.png',7)};
+      }else{
+        imgs={idle:sheet('img/jefe 4/Minotaur_2/Idle.png',10),walk:sheet('img/jefe 4/Minotaur_2/Walk.png',8),attack:sheet('img/jefe 4/Minotaur_2/Attack.png',5)};
+      }
+      const maxHp=190+levelIndex*70;
+      return {x:W*.78,y:ground-170,w:150,h:170,health:maxHp,maxHealth:maxHp,frame:0,time:0,imgs,dir:-1,attackCooldown:0,dead:false,hurt:0};
+    }
+    function showToast(text){
+      const el=document.getElementById('toast');el.textContent=text;el.classList.add('show');
+      clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('show'),1300);
+    }
+    function rects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+    function spawnBurst(x,y,color='#ffd99a',count=9){
+      for(let n=0;n<count;n++)particles.push({x,y,vx:(Math.random()-0.5)*220,vy:-40-Math.random()*150,life:.35+Math.random()*.45,color,size:3+Math.random()*4});
+    }
+    function damageHero(amount){
+      if(hero.invulnerable>0||paused)return;
+      hero.health=Math.max(0,hero.health-amount);hero.invulnerable=1;
+      document.getElementById('hpFill').style.width=hero.health+'%';
+      spawnBurst(hero.x+hero.w/2,hero.y+40,'#ff6b63',12);
+      if(hero.health<=0){
+        running=false;showToast('Has caído');
+        setTimeout(()=>{menu.style.display='flex';menu.querySelector('h1').innerHTML='Guardianes<span>de la Corona</span>';menu.querySelector('p').textContent='Tu historia no termina aquí. Levántate y vuelve a desafiar a los cuatro reinos.';document.getElementById('start').textContent='Intentarlo de nuevo';},700);
+      }
+    }
+    function updateStats(){
+      document.getElementById('stats').textContent=`Puntaje ${score} · ${killed}/${targetKills}`;
+    }
+    function attack(){
+      hero.attack=.28;
+      const hit={x:hero.dir>0?hero.x+hero.w-5:hero.x-58,y:hero.y+10,w:65,h:hero.h-15};
+      let hitSomething=false;
+      enemies.forEach(e=>{
+        if(e.dead||!rects(hit,e))return;
+        e.health-=26;hitSomething=true;e.hurt=.18;
+        spawnBurst(e.x+e.w/2,e.y+25);
+        if(e.health<=0){e.dead=true;killed++;score+=100;updateStats()}
+      });
+      if(boss&&!boss.dead&&rects(hit,boss)){
+        boss.health-=22;hitSomething=true;boss.hurt=.18;
+        spawnBurst(boss.x+boss.w/2,boss.y+40);
+        if(boss.health<=0){boss.dead=true;score+=1000;updateStats();setTimeout(levelComplete,800)}
+      }
+      if(hitSomething)score+=10;
+      updateStats();
+    }
+    function levelComplete(){
+      if(levelIndex<3){
+        showToast('Escenario completado');
+        levelChanging=true;
+        setTimeout(()=>setLevel(levelIndex+1),1400);
+      }else{
+        running=false;
+        showToast('Corona recuperada');
+        menu.querySelector('h1').innerHTML='Victoria<span>La corona fue recuperada</span>';
+        menu.querySelector('p').textContent='Los cuatro guardianes han sido derrotados. El reino vuelve a respirar.';
+        document.getElementById('start').textContent='Jugar de nuevo';
+        menu.style.display='flex';
+      }
+    }
+    function togglePause(){
+      paused=!paused;pausePanel.style.display=paused?'flex':'none';
+    }
+    document.getElementById('resume').onclick=togglePause;
+
+    function update(dt){
+      if(!running||paused||levelChanging)return;
+      ground=H*.78;
+      const left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD;
+      hero.vx=left?-220:right?220:0;
+      if(left||right)hero.dir=left?-1:1;
+      if((keys.ArrowUp||keys.KeyW||keys.Space)&&hero.onGround){hero.vy=-530;hero.onGround=false}
+      if((keys.KeyJ||keys.KeyX)&&hero.attack<=0)attack();
+      hero.vy+=1100*dt;hero.x+=hero.vx*dt;hero.y+=hero.vy*dt;
+      hero.x=Math.max(18,Math.min(W-hero.w-18,hero.x));
+      if(hero.y+hero.h>=ground){hero.y=ground-hero.h;hero.vy=0;hero.onGround=true}
+      hero.attack=Math.max(0,hero.attack-dt);hero.invulnerable=Math.max(0,hero.invulnerable-dt);
+
+      enemies.forEach(e=>{
+        if(e.dead)return;
+        const dist=hero.x-e.x;e.dir=dist>0?1:-1;e.hurt=Math.max(0,e.hurt-dt);
+        e.vx=Math.abs(dist)<280?e.dir*(55+levelIndex*8):0;
+        e.x+=e.vx*dt;e.y=ground-e.h;
+        e.attackCooldown=Math.max(0,e.attackCooldown-dt);
+        if(Math.abs(dist)<60&&Math.abs(hero.y-e.y)<55&&e.attackCooldown<=0){
+          e.attackCooldown=1;damageHero(8+levelIndex*2);
+        }
+      });
+      enemies=enemies.filter(e=>!e.dead);
+      if(enemies.length===0&&!boss&&killed>=targetKills){
+        boss=makeBoss();boss.y=ground-boss.h;
+        background=[load(`${levels[levelIndex].bossBg}/orig.png`)];
+        document.getElementById('bossName').textContent=levels[levelIndex].bossName;
+        document.getElementById('bossWrap').style.display='block';
+        showToast(levels[levelIndex].bossName);
+      }
+      if(boss&&!boss.dead){
+        const dist=hero.x-boss.x;boss.dir=dist>0?1:-1;boss.hurt=Math.max(0,boss.hurt-dt);
+        if(Math.abs(dist)>125)boss.x+=boss.dir*(42+levelIndex*8)*dt;
+        boss.x=Math.max(W*.38,Math.min(W-boss.w-20,boss.x));boss.y=ground-boss.h;
+        boss.attackCooldown=Math.max(0,boss.attackCooldown-dt);
+        if(Math.abs(dist)<150&&boss.attackCooldown<=0){boss.attackCooldown=1.1;damageHero(11+levelIndex*3)}
+        document.getElementById('bossFill').style.width=(boss.health/boss.maxHealth*100)+'%';
+      }
+      particles.forEach(p=>{p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
+      particles=particles.filter(p=>p.life>0);
+    }
+
+    function drawSheetSprite(sprite,x,y,w,h,frame){
+      const im=sprite.img;
+      if(!im.complete||!im.naturalWidth)return;
+      const fw=im.naturalWidth/sprite.cols,fh=im.naturalHeight/sprite.rows;
+      ctx.drawImage(im,(frame%sprite.cols)*fw,0,fw,fh,x,y,w,h);
+    }
+    function drawHero(){
+      let sprite=hero.idle;
+      if(Math.abs(hero.vx)>8)sprite=hero.run;
+      if(hero.attack>0)sprite=hero.attack;
+      hero.time+=1/60;hero.frame=Math.floor(hero.time*(hero.attack>0?14:10))%sprite.cols;
+      if(hero.invulnerable>0&&Math.floor(hero.invulnerable*12)%2===0)return;
+      ctx.save();
+      ctx.translate(hero.x+hero.w/2,0);
+      ctx.scale(hero.dir,1);
+      ctx.translate(-hero.w/2,0);
+      drawSheetSprite(sprite,0,hero.y,hero.w,hero.h,hero.frame);
+      ctx.restore();
+    }
+    function drawEnemy(e){
+      if(e.dead)return;
+      let sprite=e.imgs.idle;
+      if(Math.abs(e.vx)>8)sprite=e.imgs.walk;
+      if(e.attackCooldown>.65)sprite=e.imgs.attack;
+      e.time+=1/60;e.frame=Math.floor(e.time*8)%sprite.cols;
+      ctx.save();ctx.translate(e.x+e.w/2,0);ctx.scale(e.dir,1);ctx.translate(-e.w/2,0);
+      if(e.hurt>0)ctx.globalAlpha=.55;
+      drawSheetSprite(sprite,0,e.y,e.w,e.h,e.frame);
+      ctx.restore();
+      if(e.hurt>0||e.health<e.maxHealth){
+        ctx.fillStyle='rgba(20,10,10,.8)';ctx.fillRect(e.x,e.y-10,e.w,4);
+        ctx.fillStyle='#c85a43';ctx.fillRect(e.x,e.y-10,e.w*(e.health/e.maxHealth),4);
+      }
+    }
+    function drawBoss(){
+      if(!boss||boss.dead)return;
+      let frameArray=null,cols=1;
+      boss.time+=1/60;
+      if(levelIndex===0){
+        frameArray=boss.attackCooldown>.7?boss.imgs.seqAttack:Math.abs(boss.x-hero.x)>125?boss.imgs.seqWalk:boss.imgs.seqIdle;
+      }else{
+        let sprite=boss.attackCooldown>.7?boss.imgs.attack:Math.abs(boss.x-hero.x)>125?boss.imgs.walk:boss.imgs.idle;
+        cols=sprite.cols;
+        boss.frame=Math.floor(boss.time*7)%cols;
+        ctx.save();ctx.translate(boss.x+boss.w/2,0);ctx.scale(boss.dir,1);ctx.translate(-boss.w/2,0);
+        if(boss.hurt>0)ctx.globalAlpha=.55;
+        drawSheetSprite(sprite,0,boss.y,boss.w,boss.h,boss.frame);
+        ctx.restore();
+        return;
+      }
+      boss.frame=Math.floor(boss.time*7)%frameArray.length;
+      ctx.save();ctx.translate(boss.x+boss.w/2,0);ctx.scale(boss.dir,1);ctx.translate(-boss.w/2,0);
+      const im=frameArray[boss.frame];if(im.complete&&im.naturalWidth)ctx.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,0,boss.y,boss.w,boss.h);
+      ctx.restore();
+    }
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle='#0d0c12';ctx.fillRect(0,0,W,H);
+      background.forEach((im,n)=>{
+        if(!im.complete||!im.naturalWidth)return;
+        ctx.globalAlpha=n===0?.9:1;
+        ctx.drawImage(im,0,0,W,H);
+      });
+      ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(5,5,8,.22)';ctx.fillRect(0,0,W,ground);
+      ctx.fillStyle='rgba(4,4,6,.35)';ctx.fillRect(0,ground,W,H-ground);
+      enemies.forEach(drawEnemy);drawBoss();drawHero();
+      particles.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life*2);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)});
+      ctx.globalAlpha=1;
+    }
+    function loop(t){
+      const dt=Math.min(.033,(t-last)/1000||0);last=t;
+      update(dt);draw();requestAnimationFrame(loop);
+    }
+    document.getElementById('start').onclick=()=>{
+      menu.style.display='none';paused=false;pausePanel.style.display='none';running=true;score=0;setLevel(0);last=performance.now();
+    };
+    setLevel(0);requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

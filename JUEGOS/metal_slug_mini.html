@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metal Slug Mini - Run & Gun</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 16px;
+      background: radial-gradient(circle at top, #30343b, #101010 70%);
+      color: #fff; font-family: "Courier New", monospace;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .game { width: min(800px, 100%); position: relative; }
+    .hud {
+      display: grid; grid-template-columns: minmax(125px, .7fr) minmax(0, 1.3fr); gap: 9px;
+      margin-bottom: 9px; color: #fff; font-weight: bold;
+      font-size: clamp(12px, 2.2vw, 16px);
+    }
+    .hud.two-players { grid-template-columns: minmax(150px, .8fr) repeat(2, minmax(0, 1.15fr)); }
+    .hud-level, .hud-player {
+      min-width: 0; padding: 9px; border: 1px solid #65717a; border-top: 3px solid #f1c40f;
+      border-radius: 8px; background: linear-gradient(145deg, rgba(35, 43, 48, .98), rgba(15, 20, 24, .98));
+      box-shadow: inset 0 0 14px #0008, 0 4px 12px #0007;
+    }
+    .hud-level { display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
+    .hud-level-title, .hud-player-title { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+    .hud-kicker, .hud-stat-label { color: #aab6bd; font-size: .68em; letter-spacing: .08em; }
+    .hud-level-name { color: #f1c40f; font-size: .92em; }
+    .hud-kills { color: #fff; font-size: .78em; }
+    .hud-player { display: flex; flex-direction: column; border-color: #347e70; border-top-color: #55d6ad; }
+    .hud-player.player2-stat { border-color: #936c35; border-top-color: #f1a94e; }
+    .hud-player-title { margin-bottom: 7px; color: #62d7b1; font-size: .78em; }
+    .hud-player.player2-stat .hud-player-title { color: #f1b35e; }
+    .hud-player-title span, .hud-player-title small { white-space: nowrap; }
+    .hud-player-title small { color: #aab6bd; font-size: .82em; font-weight: normal; }
+    .network-notice {
+      margin: 0 0 8px; padding: 8px 10px; border: 1px solid #a95048; border-radius: 6px;
+      background: #351c1b; color: #ffaaa1; font-size: 12px; text-align: center;
+    }
+    .hud-player-stats { display: grid; grid-template-columns: 1.05fr .85fr 1.1fr; gap: 6px; }
+    .hud-stat {
+      min-width: 0; padding: 6px; border: 1px solid #ffffff17; border-radius: 5px;
+      background: rgba(5, 9, 12, .55); display: flex; flex-direction: column; justify-content: center;
+    }
+    .hud-stat strong { margin-top: 3px; color: #fff; font-size: clamp(12px, 1.55vw, 15px); line-height: 1.05; white-space: nowrap; }
+    .hud-stat-health strong { color: #7cf0ad; }
+    .hud-player.player2-stat .hud-stat-health strong { color: #ffd17b; }
+    .hud-stat small { margin-top: 4px; color: #c1ccd1; font-size: .58em; font-weight: normal; white-space: nowrap; }
+    .hud-health-track { height: 5px; margin-top: 6px; overflow: hidden; border-radius: 4px; background: #31393d; }
+    .hud-health-fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: #42d985; transition: width .2s ease; }
+    .hud-health-fill.low { background: #ef5c50; }
+    .player2-stat .hud-health-fill { background: #f0ad4e; }
+    .player2-stat .hud-health-fill.low { background: #ef5c50; }
+    .hud-stat.reloading strong { color: #ffb34f; }
+    .hud .player2-stat { display: none; }
+    .hud.two-players .player2-stat { display: flex; }
+    canvas {
+      display: block; width: 100%; height: auto; background: #4ca1af;
+      border: 4px solid #f39c12; box-shadow: 0 0 25px #f39c1244;
+    }
+    .mobile {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 10px;
+    }
+    .mobile button, #restart {
+      padding: 11px 4px; border: 1px solid #9b742b; border-radius: 7px;
+      background: #292929; color: #fff; font: bold 16px "Courier New"; touch-action: none;
+    }
+    .mobile button:active, #restart:active { background: #75531c; }
+    #restart { display: none; width: 100%; margin-top: 10px; background: #725018; }
+    #startMenu {
+      position: absolute; z-index: 3; inset: 0; display: flex; align-items: center;
+      justify-content: center; padding: 18px; background: rgba(8, 12, 17, .92);
+      border: 2px solid #f39c12; text-align: center; overflow-y: auto;
+    }
+    .menu-panel { width: min(570px, 100%); }
+    .menu-panel h2 { margin: 0 0 8px; color: #f1c40f; font-size: clamp(20px, 4vw, 30px); }
+    .menu-panel p { margin: 0 0 16px; color: #d3d8dc; font-size: 14px; }
+    #togglePlayer2 {
+      margin-top: 12px; padding: 9px 16px; border: 1px solid #65c9a6; border-radius: 6px;
+      background: #19372e; color: #fff; font: bold 14px "Courier New"; cursor: pointer;
+    }
+    #player2Setup { margin-top: 12px; }
+    #player2Setup h3 { margin: 0 0 8px; color: #65c9a6; font-size: 16px; }
+    .online-panel {
+      margin-top: 14px; padding: 10px; border: 1px solid #536a83; border-radius: 8px;
+      background: rgba(15, 23, 33, .9); text-align: left;
+    }
+    .online-panel h3 { margin: 0 0 8px; color: #8fc9ff; font-size: 15px; text-align: center; }
+    .online-panel label { display: block; color: #cbd6df; font-size: 11px; }
+    .online-panel input {
+      min-width: 0; width: 100%; margin-top: 4px; padding: 8px;
+      border: 1px solid #536a83; border-radius: 5px; background: #0c1118;
+      color: #fff; font: 12px "Courier New";
+    }
+    .online-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; margin-top: 8px; }
+    .online-actions button {
+      padding: 8px 10px; border: 1px solid #4d94cf; border-radius: 5px;
+      background: #183b58; color: #fff; font: bold 12px "Courier New"; cursor: pointer;
+    }
+    .online-actions button:disabled { opacity: .5; cursor: not-allowed; }
+    #roomCode { text-transform: uppercase; letter-spacing: .15em; }
+    #networkStatus { min-height: 1.3em; margin: 7px 0 0; color: #a9d8ff; font-size: 11px; text-align: center; }
+    #networkStatus.error { color: #ff9188; }
+    .character-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .character-card {
+      min-width: 0; padding: 10px 6px; border: 2px solid #59636b; border-radius: 8px;
+      background: #1b2228; color: #fff; font: bold 13px "Courier New"; cursor: pointer;
+    }
+    .character-card[aria-pressed="true"] { border-color: #f1c40f; background: #3b321c; box-shadow: 0 0 12px #f39c1266; }
+    .character-card canvas { width: 76px; height: 76px; margin: 0 auto 6px; border: 0; background: transparent; box-shadow: none; image-rendering: pixelated; }
+    .character-stats { display: block; margin-top: 5px; color: #cbd2d6; font-size: 10px; font-weight: normal; line-height: 1.4; }
+    #startGame {
+      margin-top: 16px; padding: 11px 26px; border: 1px solid #f1c40f; border-radius: 6px;
+      background: #725018; color: #fff; font: bold 16px "Courier New"; cursor: pointer;
+    }
+    #startGame:hover { background: #936c24; }
+    @media (max-height: 560px) {
+      #startMenu { padding: 8px; }
+      .menu-panel p { margin-bottom: 8px; }
+      .character-card { padding: 4px; }
+      .character-card canvas { width: 54px; height: 54px; }
+      #startGame { margin-top: 8px; }
+    }
+    @media (max-width: 640px) {
+      .hud, .hud.two-players { grid-template-columns: minmax(0, 1fr); }
+      .hud-level { flex-direction: row; align-items: center; }
+      .hud-player-stats { gap: 5px; }
+      .hud-level, .hud-player { padding: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <div id="startMenu">
+      <section class="menu-panel" aria-labelledby="menuTitle">
+        <h2 id="menuTitle">ELIGE TU SOLDADO</h2>
+        <p>Elige tu soldado. Puedes añadir un segundo jugador para jugar en cooperativo.</p>
+        <div class="character-list" role="group" aria-label="Personaje del jugador 1">
+          <button class="character-card" type="button" data-player="1" data-character="0" aria-pressed="true">
+            <canvas width="96" height="96" aria-hidden="true"></canvas>
+            <span>COMANDO</span>
+            <small class="character-stats"></small>
+          </button>
+          <button class="character-card" type="button" data-player="1" data-character="1" aria-pressed="false">
+            <canvas width="96" height="96" aria-hidden="true"></canvas>
+            <span>EXPLORADOR</span>
+            <small class="character-stats"></small>
+          </button>
+          <button class="character-card" type="button" data-player="1" data-character="2" aria-pressed="false">
+            <canvas width="96" height="96" aria-hidden="true"></canvas>
+            <span>ARTILLERO</span>
+            <small class="character-stats"></small>
+          </button>
+        </div>
+        <button id="togglePlayer2" type="button" aria-pressed="false">+ AÑADIR JUGADOR 2</button>
+        <section id="player2Setup" hidden>
+          <h3>ELIGE EL SOLDADO DEL JUGADOR 2</h3>
+          <div class="character-list" role="group" aria-label="Personaje del jugador 2">
+            <button class="character-card" type="button" data-player="2" data-character="0" aria-pressed="false">
+              <canvas width="96" height="96" aria-hidden="true"></canvas>
+              <span>COMANDO</span>
+              <small class="character-stats"></small>
+            </button>
+            <button class="character-card" type="button" data-player="2" data-character="1" aria-pressed="true">
+              <canvas width="96" height="96" aria-hidden="true"></canvas>
+              <span>EXPLORADOR</span>
+              <small class="character-stats"></small>
+            </button>
+            <button class="character-card" type="button" data-player="2" data-character="2" aria-pressed="false">
+              <canvas width="96" height="96" aria-hidden="true"></canvas>
+              <span>ARTILLERO</span>
+              <small class="character-stats"></small>
+            </button>
+          </div>
+        </section>
+        <section class="online-panel" aria-label="Cooperativo online">
+          <h3>COOPERATIVO ONLINE</h3>
+          <label for="onlineServerUrl">URL del servidor de Render
+            <input id="onlineServerUrl" type="url" placeholder="https://tu-servidor.onrender.com" autocomplete="url">
+          </label>
+          <div class="online-actions">
+            <button id="createOnlineRoom" type="button">CREAR SALA</button>
+            <label for="roomCode">CÓDIGO DE SALA
+              <input id="roomCode" type="text" maxlength="6" autocomplete="off" spellcheck="false">
+            </label>
+            <button id="joinOnlineRoom" type="button">UNIRSE</button>
+          </div>
+          <p id="networkStatus" role="status" aria-live="polite">Crea una sala o ingresa el código de tu amigo.</p>
+        </section>
+        <button id="startGame" type="button">COMENZAR</button>
+      </section>
+    </div>
+    <div class="hud">
+      <section class="hud-level">
+        <div class="hud-level-title">
+          <span class="hud-kicker">MISIÓN</span>
+          <strong>NIVEL <span id="level">1</span>/4</strong>
+        </div>
+        <strong class="hud-level-name" id="levelName">RUINAS</strong>
+        <div class="hud-kills">BAJAS <span id="kills">0</span>/<span id="killsGoal">15</span></div>
+      </section>
+      <section class="hud-player">
+        <div class="hud-player-title"><span>JUGADOR 1</span><small>EN COMBATE</small></div>
+        <div class="hud-player-stats">
+          <div class="hud-stat hud-stat-health">
+            <span class="hud-stat-label">VIDA</span>
+            <strong><span id="hp">100</span>%</strong>
+            <div class="hud-health-track" role="progressbar" aria-label="Vida del jugador 1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <span class="hud-health-fill" id="hpBar"></span>
+            </div>
+            <small>ESTADO: <span id="playerStatus">NORMAL</span></small>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">GRANADAS</span>
+            <strong id="grenades">10</strong>
+          </div>
+          <div class="hud-stat" id="player1AmmoHud">
+            <span class="hud-stat-label">BALAS</span>
+            <strong id="ammo">6 / 6</strong>
+          </div>
+        </div>
+      </section>
+      <section class="hud-player player2-stat">
+        <div class="hud-player-title"><span>JUGADOR 2</span><small>EN COMBATE</small></div>
+        <div class="hud-player-stats">
+          <div class="hud-stat hud-stat-health">
+            <span class="hud-stat-label">VIDA</span>
+            <strong><span id="hp2">100</span>%</strong>
+            <div class="hud-health-track" role="progressbar" aria-label="Vida del jugador 2" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <span class="hud-health-fill" id="hp2Bar"></span>
+            </div>
+            <small>ESTADO: <span id="playerStatus2">NORMAL</span></small>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">GRANADAS</span>
+            <strong id="grenades2">10</strong>
+          </div>
+          <div class="hud-stat" id="player2AmmoHud">
+            <span class="hud-stat-label">BALAS</span>
+            <strong id="ammo2">10 / 10</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p id="networkNotice" class="network-notice" role="status" aria-live="polite" hidden></p>
+    <canvas id="game" width="800" height="450" aria-label="Metal Slug Mini"></canvas>
+    <div class="mobile">
+      <button data-key="KeyA">◀</button>
+      <button data-key="KeyD">▶</button>
+      <button data-key="KeyW">SALTAR</button>
+      <button data-key="KeyS">AGACHAR</button>
+      <button data-key="Space">DISPARAR</button>
+      <button id="grenadeButton">💣</button>
+    </div>
+    <button id="restart">VOLVER A JUGAR</button>
+  </main>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const hpEl = document.getElementById("hp");
+  const grenadesEl = document.getElementById("grenades");
+  const ammoEl = document.getElementById("ammo");
+  const playerStatusEl = document.getElementById("playerStatus");
+  const hpBarEl = document.getElementById("hpBar");
+  const killsEl = document.getElementById("kills");
+  const killsGoalEl = document.getElementById("killsGoal");
+  const levelEl = document.getElementById("level");
+  const levelNameEl = document.getElementById("levelName");
+  const hudEl = document.querySelector(".hud");
+  const hp2El = document.getElementById("hp2");
+  const hp2BarEl = document.getElementById("hp2Bar");
+  const grenades2El = document.getElementById("grenades2");
+  const ammo2El = document.getElementById("ammo2");
+  const playerStatus2El = document.getElementById("playerStatus2");
+  const player2Setup = document.getElementById("player2Setup");
+  const togglePlayer2Button = document.getElementById("togglePlayer2");
+  const onlineServerUrlInput = document.getElementById("onlineServerUrl");
+  const createOnlineRoomButton = document.getElementById("createOnlineRoom");
+  const joinOnlineRoomButton = document.getElementById("joinOnlineRoom");
+  const roomCodeInput = document.getElementById("roomCode");
+  const networkStatusEl = document.getElementById("networkStatus");
+  const networkNoticeEl = document.getElementById("networkNotice");
+  const startGameButton = document.getElementById("startGame");
+  const restartBtn = document.getElementById("restart");
+  const startMenu = document.getElementById("startMenu");
+  const characters = [
+    {
+      folder: "Soldier_1", idleFrames: 7, runFrames: 8, shotFrames: 4, deadFrames: 4,
+      speed: 5.4, speedLabel: "ALTA", magazineSize: 6, fireCooldown: 10,
+      fireLabel: "PAUSADO", reloadFrames: 48
+    },
+    {
+      folder: "Soldier_2", idleFrames: 9, runFrames: 8, shotFrames: 4, deadFrames: 4,
+      speed: 4.5, speedLabel: "MEDIA", magazineSize: 10, fireCooldown: 8,
+      fireLabel: "MEDIO", reloadFrames: 50
+    },
+    {
+      folder: "Soldier_3", idleFrames: 7, runFrames: 6, shotFrames: 4, deadFrames: 5,
+      speed: 3.5, speedLabel: "BAJA", magazineSize: 16, fireCooldown: 5,
+      fireLabel: "RÁPIDO", reloadFrames: 72
+    }
+  ].map(character => {
+    const base = `img/soldado/${character.folder}/`;
+    return {
+      ...character,
+      idle: loadSprite(`${base}Idle.png`),
+      run: loadSprite(`${base}Run.png`),
+      shot: loadSprite(`${base}Shot_1.png`),
+      dead: loadSprite(`${base}Dead.png`)
+    };
+  });
+  let selectedCharacter = 0, selectedCharacter2 = 1;
+  let twoPlayerMode = false, gameStarted = false;
+
+  const GRAVITY = 0.6;
+  const GROUND_Y = 390;
+  const VAMPIRE_MINION_ORBIT_RADIUS = 220;
+  const DEATH_FRAME_DURATION = 8;
+  const keys = Object.create(null);
+  const remoteKeys = Object.create(null);
+  let networkRole = "offline", networkSocket = null, networkRoomCode = "";
+  let networkPeerConnected = false, networkSnapshotTimer = null, networkInputTimer = null;
+
+  let gameOver = false, victory = false, kills = 0, currentLevel = 1;
+  let bossSpawned = false, frame = 0;
+  let bullets = [], enemyBullets = [], grenades = [], enemies = [], particles = [];
+  let boneProjectiles = [];
+  let boss = null;
+
+  const player = {
+    x: 100, y: GROUND_Y - 50, w: 40, h: 50,
+    vx: 0, vy: 0, speed: 4.5, jumpPower: -12,
+    grounded: false, crouching: false, facing: 1, platformDropTimer: 0,
+    hp: 100, grenades: 10, ammo: 6, reloadTimer: 0, shootCooldown: 0,
+    invulnerable: 0, slowStacks: 0, slowTimer: 0, freezeTimer: 0, deathTimer: 0
+  };
+  const player2 = {
+    x: 160, y: GROUND_Y - 50, w: 40, h: 50,
+    vx: 0, vy: 0, speed: 4.5, jumpPower: -12,
+    grounded: false, crouching: false, facing: 1, platformDropTimer: 0,
+    hp: 100, grenades: 10, ammo: 10, reloadTimer: 0, shootCooldown: 0,
+    invulnerable: 0, slowStacks: 0, slowTimer: 0, freezeTimer: 0, deathTimer: 0
+  };
+
+  const platforms = [
+    { x: 180, y: 290, w: 160, h: 15 },
+    { x: 460, y: 250, w: 180, h: 15 },
+    { x: 320, y: 170, w: 140, h: 15 }
+  ];
+
+  function loadSprite(src) {
+    const image = new Image();
+    image.src = src;
+    return image;
+  }
+
+  function drawSpriteFrame(ctx, image, columns, frame, x, y, width, height, rows = 1, row = 0) {
+    if (!image.complete || !image.naturalWidth) return;
+    const frameWidth = image.naturalWidth / columns;
+    const frameHeight = image.naturalHeight / rows;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      image, (frame % columns) * frameWidth, row * frameHeight,
+      frameWidth, frameHeight, x, y, width, height
+    );
+    ctx.imageSmoothingEnabled = true;
+  }
+
+  function loadSkeletonFrames(sequence, indexes) {
+    const base = `img/jefe 1/Skeleton_Warrior_1/PNG/PNG Sequences/${sequence}/`;
+    return indexes.map(index => {
+      const frame = String(index).padStart(3, "0");
+      return loadSprite(`${base}0_Skeleton_Warrior_${sequence}_${frame}.png`);
+    });
+  }
+
+  function ensureSkeletonKingSprites() {
+    if (skeletonKingSpritesLoaded) return;
+    skeletonKingSprites.idle.frames = loadSkeletonFrames("Idle", [0, 8, 17]);
+    skeletonKingSprites.run.frames = loadSkeletonFrames("Running", [0, 5, 11]);
+    skeletonKingSprites.attack.frames = loadSkeletonFrames("Slashing", [0, 5, 11]);
+    skeletonKingSprites.dead.frames = loadSkeletonFrames("Dying", [0, 4, 9, 14]);
+    skeletonKingSpritesLoaded = true;
+  }
+
+  const enemySprites = {
+    melee: {
+      idle: { image: loadSprite("img/zombie/Zombie Man/Idle.png"), columns: 8, rows: 1 },
+      run: { image: loadSprite("img/zombie/Zombie Man/Run.png"), columns: 7, rows: 1 },
+      attack: { image: loadSprite("img/zombie/Zombie Man/Attack_1.png"), columns: 5, rows: 1 }
+    },
+    ranged: {
+      idle: {
+        image: loadSprite("img/jefe 2/PNG/Vampires1/Without_shadow/Vampires1_Idle_without_shadow.png"),
+        columns: 4, rows: 4
+      },
+      run: {
+        image: loadSprite("img/jefe 2/PNG/Vampires1/Without_shadow/Vampires1_Run_without_shadow.png"),
+        columns: 8, rows: 4
+      },
+      attack: {
+        image: loadSprite("img/jefe 2/PNG/Vampires1/Without_shadow/Vampires1_Attack_without_shadow.png"),
+        columns: 12, rows: 4
+      }
+    }
+  };
+  const medusaSprites = {
+    idle: { image: loadSprite("img/jefe 3/Gorgon_2/Idle.png"), columns: 7, rows: 1 },
+    run: { image: loadSprite("img/jefe 3/Gorgon_2/Run.png"), columns: 7, rows: 1 },
+    rangedAttack: { image: loadSprite("img/jefe 3/Gorgon_2/Special.png"), columns: 5, rows: 1 },
+    meleeAttack: { image: loadSprite("img/jefe 3/Gorgon_2/Attack_2.png"), columns: 7, rows: 1 },
+    dead: { image: loadSprite("img/jefe 3/Gorgon_2/Dead.png"), columns: 3, rows: 1 }
+  };
+  const minotaurSprites = {
+    idle: { image: loadSprite("img/jefe 4/Minotaur_1/Idle.png"), columns: 10, rows: 1 },
+    run: { image: loadSprite("img/jefe 4/Minotaur_1/Walk.png"), columns: 12, rows: 1 },
+    attack: { image: loadSprite("img/jefe 4/Minotaur_1/Attack.png"), columns: 5, rows: 1 },
+    dead: { image: loadSprite("img/jefe 4/Minotaur_1/Dead.png"), columns: 5, rows: 1 }
+  };
+  const vampireBossSprites = {
+    idle: { image: loadSprite("img/jefe 2/PNG/Vampires2/Without_shadow/Vampires2_Idle_without_shadow.png"), columns: 4, rows: 4 },
+    run: { image: loadSprite("img/jefe 2/PNG/Vampires2/Without_shadow/Vampires2_Run_without_shadow.png"), columns: 8, rows: 4 },
+    attack: { image: loadSprite("img/jefe 2/PNG/Vampires2/Without_shadow/Vampires2_Attack_without_shadow.png"), columns: 12, rows: 4 },
+    dead: { image: loadSprite("img/jefe 2/PNG/Vampires2/Without_shadow/Vampires2_Death_without_shadow.png"), columns: 11, rows: 4 }
+  };
+  const skeletonKingSprites = {
+    idle: { frames: [] },
+    run: { frames: [] },
+    attack: { frames: [] },
+    dead: { frames: [] }
+  };
+  let skeletonKingSpritesLoaded = false;
+  const sceneBackgrounds = {
+    cataclysm: loadSprite("img/sonas normales/background 2/orig.png"),
+    boss: loadSprite("img/sonas normales/background 3/orig.png"),
+    western: loadSprite("img/sonas normales/background 1/orig.png"),
+    temple: loadSprite("img/sonas normales/background 4/orig.png")
+  };
+  const levels = [
+    { name: "RUINAS", boss: "medusa", killGoal: 15, normalBackground: sceneBackgrounds.cataclysm, bossBackground: sceneBackgrounds.boss },
+    { name: "PUEBLO DEL OESTE", boss: "minotaur", killGoal: 15, normalBackground: sceneBackgrounds.western, bossBackground: sceneBackgrounds.western },
+    { name: "ALDEA NOCTURNA", boss: "vampire", killGoal: 15, normalBackground: sceneBackgrounds.boss, bossBackground: sceneBackgrounds.boss },
+    { name: "TEMPLO MALDITO", boss: "skeletonKing", killGoal: 15, normalBackground: sceneBackgrounds.temple, bossBackground: sceneBackgrounds.temple }
+  ];
+  const bossDefinitions = {
+    medusa: { name: "MEDUSA", maxHp: 500, w: 156, h: 168, visualSize: 190, barColor: "#d04d87", sprites: medusaSprites },
+    minotaur: { name: "MINOTAURO", maxHp: 700, w: 164, h: 168, visualSize: 198, barColor: "#c86b36", sprites: minotaurSprites },
+    vampire: { name: "VAMPIRO", maxHp: 650, w: 150, h: 160, visualSize: 320, barColor: "#b63a70", sprites: vampireBossSprites },
+    skeletonKing: { name: "REY ESQUELETO", maxHp: 850, w: 150, h: 170, visualSize: 350, barColor: "#c9b458", sprites: skeletonKingSprites }
+  };
+  const enemyDefinitions = {
+    melee: { hp: 25, w: 30, h: 48, speed: 2.5, contactDamage: 16, drawWidth: 76, drawHeight: 64 },
+    ranged: { hp: 20, w: 30, h: 48, speed: 1.2, attackRange: 460, projectileSpeed: 5, projectileDamage: 10, projectileColor: "#b46de0", drawWidth: 80, drawHeight: 64, ranged: true, directional: true },
+    medusa: { hp: 36, w: 34, h: 48, speed: 0.9, attackRange: 460, projectileSpeed: 4.8, projectileDamage: 10, projectileColor: "#d9a7ff", effect: "medusaSlow", drawWidth: 88, drawHeight: 82, ranged: true },
+    minotaur: { hp: 50, w: 38, h: 50, speed: 1.9, contactDamage: 20, drawWidth: 88, drawHeight: 82 },
+    vampireBoss: { hp: 60, w: 34, h: 48, speed: 1.1, attackRange: 480, projectileSpeed: 5.6, projectileDamage: 12, projectileColor: "#de69cb", drawWidth: 88, drawHeight: 82, ranged: true, directional: true },
+    skeletonMiniBoss: { hp: 95, w: 42, h: 60, speed: 1.45, contactDamage: 22, drawWidth: 170, drawHeight: 170 }
+  };
+  enemySprites.medusa = {
+    idle: medusaSprites.idle,
+    run: medusaSprites.run,
+    attack: medusaSprites.rangedAttack
+  };
+  enemySprites.minotaur = minotaurSprites;
+  enemySprites.vampireBoss = vampireBossSprites;
+  enemySprites.skeletonMiniBoss = skeletonKingSprites;
+  const enemyTypesByLevel = [
+    ["melee", "ranged"],
+    ["melee", "ranged", "medusa"],
+    ["melee", "ranged", "medusa", "minotaur"],
+    ["melee", "ranged", "medusa", "minotaur", "vampireBoss"]
+  ];
+  const currentLevelData = () => levels[currentLevel - 1];
+  const poseFrameCount = pose => pose.frames ? pose.frames.length : pose.columns;
+
+  function drawPose(ctx, pose, frameIndex, x, y, width, height, row = 0) {
+    if (pose.frames) {
+      const image = pose.frames[frameIndex % pose.frames.length];
+      if (image.complete && image.naturalWidth) ctx.drawImage(image, x, y, width, height);
+      return;
+    }
+    drawSpriteFrame(ctx, pose.image, pose.columns, frameIndex, x, y, width, height, pose.rows, row);
+  }
+
+  function updateLevelHud() {
+    const level = currentLevelData();
+    levelEl.textContent = currentLevel;
+    levelNameEl.textContent = level.name;
+    killsGoalEl.textContent = level.killGoal;
+  }
+
+  function updateAmmoHud() {
+    updatePlayerAmmoHud(player, selectedCharacter, ammoEl);
+    if (twoPlayerMode) updatePlayerAmmoHud(player2, selectedCharacter2, ammo2El);
+  }
+
+  function updatePlayerAmmoHud(playerState, characterIndex, element) {
+    const character = characters[characterIndex];
+    element.textContent = playerState.reloadTimer > 0
+      ? "RECARGANDO..."
+      : `${playerState.ammo} / ${character.magazineSize}`;
+    element.parentElement.classList.toggle("reloading", playerState.reloadTimer > 0);
+  }
+
+  const remoteControlCodes = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"];
+
+  function setNetworkStatus(message, isError = false) {
+    networkStatusEl.textContent = message;
+    networkStatusEl.classList.toggle("error", isError);
+    networkNoticeEl.textContent = message;
+    networkNoticeEl.hidden = !isError || !gameStarted;
+  }
+
+  function clearRemoteKeys() {
+    remoteControlCodes.forEach(code => { delete remoteKeys[code]; });
+  }
+
+  function getOnlineWebSocketUrl() {
+    let url;
+    try {
+      url = new URL(onlineServerUrlInput.value.trim());
+    } catch {
+      setNetworkStatus("Escribe la URL HTTPS de tu servidor de Render.", true);
+      return null;
+    }
+
+    if (url.protocol === "https:") url.protocol = "wss:";
+    else if (url.protocol === "http:") url.protocol = "ws:";
+    else if (url.protocol !== "ws:" && url.protocol !== "wss:") {
+      setNetworkStatus("La URL debe comenzar con https:// o wss://.", true);
+      return null;
+    }
+    url.pathname = "/ws";
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  }
+
+  function sendNetworkMessage(message) {
+    if (!networkSocket || networkSocket.readyState !== WebSocket.OPEN) return false;
+    networkSocket.send(JSON.stringify(message));
+    return true;
+  }
+
+  function startNetworkInputSync() {
+    if (networkInputTimer !== null) clearInterval(networkInputTimer);
+    networkInputTimer = setInterval(() => {
+      const input = {};
+      remoteControlCodes.forEach(code => { input[code] = keys[code] === true; });
+      sendNetworkMessage({ type: "input", keys: input });
+    }, 50);
+  }
+
+  function createNetworkSnapshot() {
+    let bossState = null;
+    if (boss) {
+      const { sprites, feedTarget, ...state } = boss;
+      bossState = {
+        ...state,
+        feedTargetIndex: feedTarget ? enemies.indexOf(feedTarget) : -1
+      };
+    }
+    return {
+      frame, currentLevel, kills, bossSpawned, gameOver, victory,
+      selectedCharacter, selectedCharacter2,
+      players: [{ ...player }, { ...player2 }],
+      bullets: bullets.map(item => ({ ...item })),
+      enemyBullets: enemyBullets.map(item => ({ ...item })),
+      grenades: grenades.map(item => ({ ...item })),
+      enemies: enemies.map(item => ({ ...item })),
+      particles: particles.map(item => ({ ...item })),
+      boneProjectiles: boneProjectiles.map(item => ({ ...item })),
+      boss: bossState
+    };
+  }
+
+  function broadcastNetworkSnapshot() {
+    if (networkRole === "host") {
+      sendNetworkMessage({ type: "snapshot", state: createNetworkSnapshot() });
+    }
+  }
+
+  function startNetworkSnapshotSync() {
+    if (networkSnapshotTimer !== null) clearInterval(networkSnapshotTimer);
+    networkSnapshotTimer = setInterval(broadcastNetworkSnapshot, 50);
+  }
+
+  function applyNetworkSnapshot(state) {
+    if (!state || !Array.isArray(state.players) || state.players.length < 2 ||
+        !Array.isArray(state.enemies) || !Array.isArray(state.bullets) ||
+        !Array.isArray(state.enemyBullets) || !Array.isArray(state.grenades) ||
+        !Array.isArray(state.particles) || !Array.isArray(state.boneProjectiles) ||
+        !state.players[0] || !state.players[1] ||
+        !Number.isInteger(state.selectedCharacter) || state.selectedCharacter < 0 ||
+        state.selectedCharacter >= characters.length ||
+        !Number.isInteger(state.selectedCharacter2) || state.selectedCharacter2 < 0 ||
+        state.selectedCharacter2 >= characters.length ||
+        (state.boss && !bossDefinitions[state.boss.type])) {
+      setNetworkStatus("El servidor envió un estado de partida inválido.", true);
+      return;
+    }
+    if ((state.boss && state.boss.type === "skeletonKing") ||
+        state.enemies.some(enemy => enemy && enemy.type === "skeletonMiniBoss")) {
+      ensureSkeletonKingSprites();
+    }
+
+    frame = state.frame;
+    currentLevel = state.currentLevel;
+    kills = state.kills;
+    bossSpawned = state.bossSpawned;
+    gameOver = state.gameOver;
+    victory = state.victory;
+    selectedCharacter = state.selectedCharacter;
+    selectedCharacter2 = state.selectedCharacter2;
+    twoPlayerMode = true;
+    Object.assign(player, state.players[0]);
+    Object.assign(player2, state.players[1]);
+    bullets = state.bullets;
+    enemyBullets = state.enemyBullets;
+    grenades = state.grenades;
+    enemies = state.enemies;
+    particles = state.particles;
+    boneProjectiles = state.boneProjectiles;
+
+    if (state.boss) {
+      const { feedTargetIndex, ...bossState } = state.boss;
+      boss = {
+        ...bossState,
+        sprites: bossDefinitions[bossState.type].sprites,
+        feedTarget: feedTargetIndex >= 0 ? enemies[feedTargetIndex] : null
+      };
+    } else {
+      boss = null;
+    }
+
+    startMenu.style.display = "none";
+    hudEl.classList.add("two-players");
+    killsEl.textContent = kills;
+    hpEl.textContent = player.hp;
+    hp2El.textContent = player2.hp;
+    grenadesEl.textContent = player.grenades;
+    grenades2El.textContent = player2.grenades;
+    updatePlayerHealthHud(player);
+    updatePlayerHealthHud(player2);
+    updatePlayerStatus(player);
+    updatePlayerStatus(player2);
+    updateLevelHud();
+    updateAmmoHud();
+    restartBtn.style.display = "none";
+    gameStarted = true;
+  }
+
+  function handleNetworkMessage(message) {
+    if (message.type === "error") {
+      setNetworkStatus(message.message || "No se pudo completar la conexión.", true);
+      if (networkSocket && networkSocket.readyState === WebSocket.OPEN) networkSocket.close();
+      return;
+    }
+    if (message.type === "room-created") {
+      networkRoomCode = message.roomCode;
+      roomCodeInput.value = networkRoomCode;
+      setNetworkStatus(`Sala ${networkRoomCode} creada. Comparte el código y espera a P2.`);
+      return;
+    }
+    if (message.type === "joined") {
+      networkRoomCode = message.roomCode;
+      roomCodeInput.value = networkRoomCode;
+      sendNetworkMessage({ type: "character", character: selectedCharacter2 });
+      startNetworkInputSync();
+      setNetworkStatus(`Conectado a ${networkRoomCode}. El anfitrión iniciará la misión.`);
+      return;
+    }
+    if (message.type === "peer-joined" && networkRole === "host") {
+      networkPeerConnected = true;
+      selectedCharacter2 = Number.isInteger(message.character) ? message.character : 1;
+      player2.ammo = characters[selectedCharacter2].magazineSize;
+      updatePlayerAmmoHud(player2, selectedCharacter2, ammo2El);
+      startGameButton.disabled = gameStarted;
+      setNetworkStatus(`P2 conectado a ${networkRoomCode}. Ya pueden comenzar.`);
+      if (gameStarted) broadcastNetworkSnapshot();
+      return;
+    }
+    if (message.type === "character" && networkRole === "host") {
+      if (Number.isInteger(message.character) && message.character >= 0 && message.character <= 2) {
+        selectedCharacter2 = message.character;
+        player2.ammo = characters[selectedCharacter2].magazineSize;
+        updatePlayerAmmoHud(player2, selectedCharacter2, ammo2El);
+      }
+      return;
+    }
+    if (message.type === "input" && networkRole === "host") {
+      clearRemoteKeys();
+      remoteControlCodes.forEach(code => {
+        remoteKeys[code] = message.keys && message.keys[code] === true;
+      });
+      return;
+    }
+    if (message.type === "action" && networkRole === "host" &&
+        message.action === "grenade" && gameStarted) {
+      throwGrenade(player2, grenades2El);
+      return;
+    }
+    if (message.type === "peer-left" && networkRole === "host") {
+      networkPeerConnected = false;
+      clearRemoteKeys();
+      startGameButton.disabled = true;
+      setNetworkStatus("P2 se desconectó. Esperando que vuelva a unirse.", true);
+      return;
+    }
+    if (message.type === "host-left" && networkRole === "client") {
+      clearRemoteKeys();
+      setNetworkStatus("El anfitrión se desconectó.", true);
+      return;
+    }
+    if (message.type === "start" && networkRole === "client") {
+      selectedCharacter = Number.isInteger(message.selectedCharacter)
+        ? message.selectedCharacter : 0;
+      resetGame();
+      gameStarted = true;
+      startMenu.style.display = "none";
+      startNetworkInputSync();
+      setNetworkStatus(`En partida con la sala ${networkRoomCode}.`);
+      return;
+    }
+    if (message.type === "snapshot" && networkRole === "client") {
+      applyNetworkSnapshot(message.state);
+    }
+  }
+
+  function connectToOnlineGame(role) {
+    if (networkSocket && networkSocket.readyState < WebSocket.CLOSING) {
+      setNetworkStatus("Ya hay una conexión online activa.", true);
+      return;
+    }
+    if (role === "client" && !/^[A-Z0-9]{6}$/i.test(roomCodeInput.value.trim())) {
+      setNetworkStatus("Escribe el código de sala de seis caracteres.", true);
+      return;
+    }
+
+    const url = getOnlineWebSocketUrl();
+    if (!url) return;
+
+    networkRole = role;
+    networkPeerConnected = false;
+    twoPlayerMode = true;
+    hudEl.classList.add("two-players");
+    player2Setup.hidden = role !== "client";
+    togglePlayer2Button.disabled = true;
+    startGameButton.disabled = true;
+    createOnlineRoomButton.disabled = true;
+    joinOnlineRoomButton.disabled = true;
+    setNetworkStatus(role === "host" ? "Conectando para crear la sala..." : "Conectando a la sala...");
+
+    let socket;
+    try {
+      socket = new WebSocket(url);
+    } catch (error) {
+      networkRole = "offline";
+      setNetworkStatus(`No se pudo abrir la conexión: ${error.message}`, true);
+      createOnlineRoomButton.disabled = false;
+      joinOnlineRoomButton.disabled = false;
+      togglePlayer2Button.disabled = false;
+      return;
+    }
+    networkSocket = socket;
+
+    socket.addEventListener("open", () => {
+      const message = role === "host"
+        ? { type: "create" }
+        : {
+            type: "join",
+            roomCode: roomCodeInput.value.trim().toUpperCase(),
+            character: selectedCharacter2
+          };
+      socket.send(JSON.stringify(message));
+    });
+    socket.addEventListener("message", event => {
+      let message;
+      try {
+        message = JSON.parse(event.data);
+      } catch {
+        setNetworkStatus("El servidor envió una respuesta inválida.", true);
+        return;
+      }
+      handleNetworkMessage(message);
+    });
+    socket.addEventListener("error", () => {
+      setNetworkStatus("No se pudo conectar. Revisa la URL y que el servidor esté activo.", true);
+    });
+    socket.addEventListener("close", () => {
+      if (networkSnapshotTimer !== null) clearInterval(networkSnapshotTimer);
+      if (networkInputTimer !== null) clearInterval(networkInputTimer);
+      networkSnapshotTimer = null;
+      networkInputTimer = null;
+      networkPeerConnected = false;
+      clearRemoteKeys();
+      const wasClient = networkRole === "client";
+      const hadNetworkRole = networkRole !== "offline";
+      networkRole = "offline";
+      if (wasClient) {
+        gameStarted = false;
+        startMenu.style.display = "flex";
+      }
+      createOnlineRoomButton.disabled = false;
+      joinOnlineRoomButton.disabled = false;
+      togglePlayer2Button.disabled = false;
+      if (!gameStarted) startGameButton.disabled = false;
+      if (hadNetworkRole && !networkStatusEl.classList.contains("error")) {
+        setNetworkStatus("Conexión cerrada. Vuelve a crear o unirte a una sala.", true);
+      }
+    });
+  }
+
+  document.querySelectorAll(".character-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const characterIndex = Number(card.dataset.character);
+      const playerNumber = Number(card.dataset.player);
+      if ((networkRole === "host" && playerNumber === 2) ||
+          (networkRole === "client" && playerNumber === 1)) return;
+      if (playerNumber === 1) {
+        selectedCharacter = characterIndex;
+        player.ammo = characters[characterIndex].magazineSize;
+        player.reloadTimer = 0;
+        updatePlayerAmmoHud(player, selectedCharacter, ammoEl);
+      } else {
+        selectedCharacter2 = characterIndex;
+        player2.ammo = characters[characterIndex].magazineSize;
+        player2.reloadTimer = 0;
+        updatePlayerAmmoHud(player2, selectedCharacter2, ammo2El);
+        if (networkRole === "client") {
+          sendNetworkMessage({ type: "character", character: selectedCharacter2 });
+        }
+      }
+      document.querySelectorAll(`.character-card[data-player="${playerNumber}"]`)
+        .forEach(option => {
+          option.setAttribute("aria-pressed", String(option === card));
+      });
+    });
+    const characterIndex = Number(card.dataset.character);
+    const character = characters[characterIndex];
+    card.querySelector(".character-stats").innerHTML =
+      `VEL. ${character.speedLabel}<br>${character.magazineSize} BALAS · TIRO ${character.fireLabel}`;
+    const preview = card.querySelector("canvas");
+    const previewCtx = preview.getContext("2d");
+    const image = character.idle;
+    image.addEventListener("load", () => {
+      drawSpriteFrame(previewCtx, image, character.idleFrames, 0, 20, 8, 56, 80);
+    });
+  });
+
+  togglePlayer2Button.addEventListener("click", () => {
+    twoPlayerMode = !twoPlayerMode;
+    player2Setup.hidden = !twoPlayerMode;
+    togglePlayer2Button.setAttribute("aria-pressed", String(twoPlayerMode));
+    togglePlayer2Button.textContent = twoPlayerMode
+      ? "− QUITAR JUGADOR 2"
+      : "+ AÑADIR JUGADOR 2";
+    hudEl.classList.toggle("two-players", twoPlayerMode);
+    updateAmmoHud();
+  });
+
+  createOnlineRoomButton.addEventListener("click", () => connectToOnlineGame("host"));
+  joinOnlineRoomButton.addEventListener("click", () => connectToOnlineGame("client"));
+  roomCodeInput.addEventListener("input", () => {
+    roomCodeInput.value = roomCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  });
+
+  startGameButton.addEventListener("click", () => {
+    if (networkRole === "client" || (networkRole === "host" && !networkPeerConnected)) return;
+    resetGame();
+    gameStarted = true;
+    startMenu.style.display = "none";
+    if (networkRole === "host") {
+      sendNetworkMessage({ type: "start", selectedCharacter });
+      startNetworkSnapshotSync();
+      setNetworkStatus(`Misión iniciada en la sala ${networkRoomCode}.`);
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space","Enter"].includes(e.code)) e.preventDefault();
+    if (networkRole !== "client" && !keys[e.code] && (e.code === "KeyK" || e.code === "KeyG")) throwGrenade();
+    if (!keys[e.code] && e.code === "ShiftRight" && twoPlayerMode) {
+      if (networkRole === "client") sendNetworkMessage({ type: "action", action: "grenade" });
+      else throwGrenade(player2, grenades2El);
+    }
+    keys[e.code] = true;
+    if (networkRole !== "client" && (gameOver || victory) && e.code === "KeyR") continueAfterEnd();
+  });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+  window.addEventListener("blur", () => { for (const key in keys) keys[key] = false; });
+
+  const mobileControlMap = {
+    KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyW: "ArrowUp",
+    KeyS: "ArrowDown", Space: "Enter"
+  };
+  const activeMobileKeys = new WeakMap();
+  document.querySelectorAll(".mobile [data-key]").forEach(button => {
+    const code = button.dataset.key;
+    button.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      const activeCode = networkRole === "client" ? mobileControlMap[code] || code : code;
+      activeMobileKeys.set(button, activeCode);
+      keys[activeCode] = true;
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(type =>
+      button.addEventListener(type, () => {
+        const activeCode = activeMobileKeys.get(button);
+        if (activeCode) keys[activeCode] = false;
+        activeMobileKeys.delete(button);
+      }));
+  });
+  document.getElementById("grenadeButton").addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (networkRole === "client") sendNetworkMessage({ type: "action", action: "grenade" });
+    else throwGrenade(player, grenadesEl);
+  });
+  restartBtn.addEventListener("click", continueAfterEnd);
+
+  function throwGrenade(playerState = player, grenadeCountEl = grenadesEl) {
+    if (!gameStarted || gameOver || victory || playerState.hp <= 0 || playerState.grenades <= 0) return;
+    playerState.grenades--;
+    grenadeCountEl.textContent = playerState.grenades;
+    grenades.push({
+      x: playerState.x + playerState.w / 2, y: playerState.y + 10,
+      vx: playerState.facing * 7, vy: -9, timer: 60
+    });
+  }
+
+  function createExplosion(x, y, radius) {
+    for (let i = 0; i < 25; i++) {
+      particles.push({
+        x, y, vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.5) * 10,
+        life: 25 + Math.random() * 15,
+        color: Math.random() > 0.5 ? "#e74c3c" : "#f1c40f"
+      });
+    }
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const enemy = enemies[i];
+      if (Math.hypot(enemy.x + enemy.w/2 - x, enemy.y + enemy.h/2 - y) < radius) {
+        enemy.hp -= 50;
+        if (enemy.hp <= 0) {
+          enemies.splice(i, 1);
+          addKill();
+        }
+      }
+    }
+    if (boss && Math.hypot(boss.x + boss.w/2 - x, boss.y + boss.h/2 - y) < radius + 40) {
+      damageBoss(60);
+    }
+  }
+
+  function createExplosionParticles(x, y, amount) {
+    for (let i = 0; i < amount; i++) {
+      particles.push({
+        x, y, vx: (Math.random() - .5) * 12,
+        vy: (Math.random() - .5) * 12,
+        life: 25 + Math.random() * 25,
+        color: Math.random() > .5 ? "#e74c3c" : "#f1c40f"
+      });
+    }
+  }
+
+  function createDustBurst(x, y) {
+    const colors = ["#8b7b68", "#ad9a81", "#c5b394"];
+    for (let i = 0; i < 24; i++) {
+      const life = 30 + Math.random() * 12;
+      particles.push({
+        type: "dust", x, y,
+        vx: (Math.random() - .5) * 6,
+        vy: -1 - Math.random() * 2.5,
+        life, maxLife: life,
+        size: 3 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function damageBoss(amount) {
+    if (!boss || boss.dying) return;
+    boss.hp = Math.max(0, boss.hp - amount);
+    if (boss.hp === 0) {
+      boss.dying = true;
+      boss.deathTimer = 0;
+      boss.deathDuration = poseFrameCount(boss.sprites.dead) * DEATH_FRAME_DURATION;
+      boss.attackWindup = 0;
+      boss.attackCooldown = 0;
+      boss.attackType = null;
+      boss.feedTarget = null;
+      boss.healTextUntil = 0;
+      boss.vx = 0;
+      if (boss.type === "vampire") {
+        enemies = enemies.filter(enemy => !enemy.bossSummoned);
+      }
+      if (boss.type === "skeletonKing") {
+        enemies = enemies.filter(enemy => enemy.type !== "skeletonMiniBoss");
+      }
+      bullets = [];
+      enemyBullets = [];
+      grenades = [];
+      particles = [];
+      boneProjectiles = [];
+      return;
+    }
+
+    if (boss.type === "skeletonKing") {
+      [75, 50, 25].forEach(threshold => {
+        if (boss.hp <= boss.maxHp * threshold / 100 &&
+            !boss.boneThresholdsTriggered.includes(threshold)) {
+          boss.boneThresholdsTriggered.push(threshold);
+          boss.boneThrowTimer = 24;
+          throwSkeletonBones();
+        }
+      });
+    }
+
+    if (boss.type === "medusa" && boss.phase === "large" && boss.hp <= boss.maxHp / 2) {
+      boss.phase = "medium";
+      boss.w = 112;
+      boss.h = 120;
+      boss.y = GROUND_Y - boss.h;
+      boss.attackWindup = 0;
+      boss.attackCooldown = 45;
+      boss.attackAnimation = 0;
+      boss.vx = 0;
+      createExplosionParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, 24);
+    }
+  }
+
+  function addKill() {
+    kills++;
+    killsEl.textContent = kills;
+    if (kills >= currentLevelData().killGoal && !bossSpawned) spawnBoss();
+  }
+
+  function spawnEnemy() {
+    if (bossSpawned || enemies.length >= 5) return;
+    const fromRight = Math.random() > 0.3;
+    const availableTypes = enemyTypesByLevel[currentLevel - 1];
+    const type = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+    const definition = enemyDefinitions[type];
+    enemies.push({
+      type,
+      x: fromRight ? canvas.width + 20 : -40,
+      y: GROUND_Y - definition.h, w: definition.w, h: definition.h,
+      vx: 0, hp: definition.hp,
+      dir: fromRight ? -1 : 1,
+      shootTimer: 60 + Math.floor(Math.random() * 60),
+      attackCooldown: 0, attackAnimation: 0
+    });
+  }
+
+  function summonVampires() {
+    const summonedCount = enemies.filter(enemy => enemy.bossSummoned).length;
+    const amount = Math.min(2, 3 - summonedCount);
+    const definition = enemyDefinitions.vampireBoss;
+    const bossCenterX = boss.x + boss.w / 2;
+    const leftAvailable = bossCenterX - VAMPIRE_MINION_ORBIT_RADIUS > definition.drawWidth / 2;
+    const rightAvailable = bossCenterX + VAMPIRE_MINION_ORBIT_RADIUS <
+      canvas.width - definition.drawWidth / 2;
+    const canSplitSides = leftAvailable && rightAvailable;
+    for (let i = 0; i < amount; i++) {
+      const side = canSplitSides ? (i === 0 ? -1 : 1) : leftAvailable ? -1 : 1;
+      const orbitRadius = VAMPIRE_MINION_ORBIT_RADIUS +
+        (!canSplitSides && i > 0 ? definition.drawWidth + 12 : 0);
+      const x = Math.max(0, Math.min(
+        canvas.width - definition.w,
+        bossCenterX + side * orbitRadius - definition.w / 2
+      ));
+      enemies.push({
+        type: "vampireBoss",
+        x, y: GROUND_Y - definition.h,
+        w: definition.w, h: definition.h,
+        vx: 0, hp: definition.hp,
+        dir: side,
+        shootTimer: 45 + Math.floor(Math.random() * 20),
+        attackCooldown: 0, attackAnimation: 0,
+        bossSummoned: true, orbitRadius
+      });
+    }
+  }
+
+  function throwSkeletonBones() {
+    const startX = boss.x + boss.w / 2;
+    const playerCenterX = player.x + player.w / 2;
+    [-1, 1].forEach(side => {
+      const targetX = Math.max(35, Math.min(canvas.width - 35, playerCenterX + side * 70));
+      boneProjectiles.push({
+        x: startX + side * 14,
+        y: boss.y + boss.h * 0.3,
+        vx: (targetX - startX) / 42,
+        vy: -6.2,
+        rotation: side * 0.4
+      });
+    });
+  }
+
+  function spawnSkeletonMiniBoss(x) {
+    const definition = enemyDefinitions.skeletonMiniBoss;
+    enemies.push({
+      type: "skeletonMiniBoss",
+      x: Math.max(0, Math.min(canvas.width - definition.w, x - definition.w / 2)),
+      y: GROUND_Y - definition.h,
+      w: definition.w, h: definition.h,
+      vx: 0, hp: definition.hp, dir: Math.random() > 0.5 ? 1 : -1,
+      attackCooldown: 0, attackAnimation: 0
+    });
+  }
+
+  function spawnBoss() {
+    bossSpawned = true;
+    enemies = [];
+    enemyBullets = [];
+    const type = currentLevelData().boss;
+    const definition = bossDefinitions[type];
+    if (type === "skeletonKing") ensureSkeletonKingSprites();
+    boss = {
+      type, name: definition.name, sprites: definition.sprites,
+      x: type === "skeletonKing"
+        ? canvas.width - definition.visualSize / 2 - definition.w / 2
+        : 590,
+      y: GROUND_Y - definition.h, w: definition.w, h: definition.h,
+      hp: definition.maxHp, maxHp: definition.maxHp, dir: -1,
+      phase: type === "medusa" ? "large" : "normal",
+      visualSize: definition.visualSize, barColor: definition.barColor,
+      vx: 0, attackCooldown: 65, attackWindup: 0,
+      attackAnimation: 0, aimX: 0, aimY: 0, animFrame: 0,
+      attackType: null, platformStayTimer: 0,
+      summonCooldown: type === "vampire" ? 240 : 0,
+      feedCooldown: type === "vampire" ? 120 : 0,
+      feedTarget: null, healAmount: 0, healTextUntil: 0,
+      boneThresholdsTriggered: [], boneThrowTimer: 0
+    };
+  }
+
+  function getAllPlayers() {
+    return twoPlayerMode ? [player, player2] : [player];
+  }
+
+  function getActivePlayers() {
+    return getAllPlayers().filter(playerState => playerState.hp > 0);
+  }
+
+  function getNearestActivePlayer(x, y) {
+    const activePlayers = getActivePlayers();
+    const nearest = activePlayers.reduce((currentNearest, playerState) => {
+      const distance = Math.hypot(
+        playerState.x + playerState.w / 2 - x,
+        playerState.y + playerState.h / 2 - y
+      );
+      return !currentNearest || distance < currentNearest.distance
+        ? { player: playerState, distance }
+        : currentNearest;
+    }, null);
+    return nearest ? nearest.player : null;
+  }
+
+  function characterForPlayer(playerState) {
+    return characters[playerState === player ? selectedCharacter : selectedCharacter2];
+  }
+
+  function playerHudElement(playerState, firstPlayerElement, secondPlayerElement) {
+    return playerState === player ? firstPlayerElement : secondPlayerElement;
+  }
+
+  function updatePlayerHealthHud(playerState) {
+    const healthBar = playerHudElement(playerState, hpBarEl, hp2BarEl);
+    healthBar.style.width = `${playerState.hp}%`;
+    healthBar.classList.toggle("low", playerState.hp <= 30);
+    healthBar.parentElement.setAttribute("aria-valuenow", String(playerState.hp));
+  }
+
+  function updatePlayerStatus(playerState = player) {
+    const statusElement = playerHudElement(playerState, playerStatusEl, playerStatus2El);
+    let status;
+    if (playerState.freezeTimer > 0) {
+      status = `CONGELADO ${Math.ceil(playerState.freezeTimer / 60)}s`;
+    } else if (playerState.slowStacks > 0) {
+      status = `LENTO ${playerState.slowStacks}/3`;
+    } else {
+      status = "NORMAL";
+    }
+    if (statusElement.textContent !== status) statusElement.textContent = status;
+  }
+
+  function applyMedusaSlow(playerState = player) {
+    if (playerState.freezeTimer > 0) return;
+    playerState.slowStacks++;
+    if (playerState.slowStacks >= 3) {
+      playerState.slowStacks = 0;
+      playerState.slowTimer = 0;
+      playerState.freezeTimer = 120;
+    } else {
+      playerState.slowTimer = 480;
+    }
+    updatePlayerStatus(playerState);
+  }
+
+  function damagePlayer(amount, playerState = player) {
+    if (playerState.hp <= 0 || playerState.invulnerable > 0 || gameOver || victory) return false;
+    playerState.hp = Math.max(0, playerState.hp - amount);
+    playerState.invulnerable = 45;
+    playerHudElement(playerState, hpEl, hp2El).textContent = playerState.hp;
+    updatePlayerHealthHud(playerState);
+    if (playerState.hp <= 0) {
+      playerState.deathTimer = 0;
+      if (getActivePlayers().length === 0) {
+        getAllPlayers().forEach(state => {
+          if (state.hp <= 0) state.deathTimer = 0;
+        });
+        gameOver = true;
+      }
+    }
+    return true;
+  }
+
+  function updateSinglePlayer(playerState, controls) {
+    if (playerState.hp <= 0) {
+      const deathDuration = characterForPlayer(playerState).deadFrames * DEATH_FRAME_DURATION;
+      playerState.deathTimer = Math.min(deathDuration, playerState.deathTimer + 1);
+      return;
+    }
+    const characterIndex = playerState === player ? selectedCharacter : selectedCharacter2;
+    const character = characters[characterIndex];
+    const ammoElement = playerHudElement(playerState, ammoEl, ammo2El);
+    const previousBottom = playerState.y + playerState.h;
+    const ignorePlatforms = playerState.platformDropTimer > 0;
+    if (ignorePlatforms) playerState.platformDropTimer--;
+
+    if (playerState.slowTimer > 0) {
+      playerState.slowTimer--;
+      if (playerState.slowTimer === 0) playerState.slowStacks = 0;
+    }
+    if (playerState.freezeTimer > 0) playerState.freezeTimer--;
+    updatePlayerStatus(playerState);
+
+    playerState.vx = 0;
+    const slowFactor = playerState.slowStacks === 1 ? 0.65 :
+      playerState.slowStacks === 2 ? 0.35 : 1;
+    playerState.speed = character.speed * slowFactor;
+    if (playerState.freezeTimer === 0) {
+      if (isControlPressed(controls.left)) { playerState.vx = -playerState.speed; playerState.facing = -1; }
+      if (isControlPressed(controls.right)) { playerState.vx = playerState.speed; playerState.facing = 1; }
+
+      if (isControlPressed(controls.down) && playerState.grounded) {
+        if (!playerState.crouching) {
+          playerState.crouching = true;
+          playerState.h = 28;
+          playerState.y += 22;
+        }
+      } else if (playerState.crouching) {
+        playerState.crouching = false;
+        playerState.y -= 22;
+        playerState.h = 50;
+      }
+
+      if (isControlPressed(controls.up) && playerState.grounded && !playerState.crouching) {
+        playerState.vy = playerState.jumpPower;
+        playerState.grounded = false;
+      }
+    }
+
+    playerState.vy += GRAVITY;
+    playerState.x += playerState.vx;
+    playerState.y += playerState.vy;
+    playerState.x = Math.max(0, Math.min(canvas.width - playerState.w, playerState.x));
+
+    playerState.grounded = false;
+    if (playerState.y + playerState.h >= GROUND_Y) {
+      playerState.y = GROUND_Y - playerState.h;
+      playerState.vy = 0;
+      playerState.grounded = true;
+    }
+
+    platforms.forEach(platform => {
+      const currentBottom = playerState.y + playerState.h;
+      if (!ignorePlatforms && playerState.vy >= 0 && previousBottom <= platform.y + 8 &&
+          currentBottom >= platform.y && playerState.x + playerState.w > platform.x &&
+          playerState.x < platform.x + platform.w) {
+        playerState.y = platform.y - playerState.h;
+        playerState.vy = 0;
+        playerState.grounded = true;
+      }
+    });
+
+    if (playerState.reloadTimer > 0) {
+      playerState.reloadTimer--;
+      if (playerState.reloadTimer === 0) {
+        playerState.ammo = character.magazineSize;
+        updatePlayerAmmoHud(playerState, characterIndex, ammoElement);
+      }
+    }
+
+    if (playerState.shootCooldown > 0) playerState.shootCooldown--;
+    if (controls.shoot.some(code => keys[code]) && playerState.shootCooldown === 0 &&
+        playerState.reloadTimer === 0 && playerState.ammo > 0) {
+      bullets.push({
+        x: playerState.facing === 1
+          ? playerState.x + playerState.w : playerState.x - 10,
+        y: playerState.y + (playerState.crouching ? 12 : 20),
+        vx: playerState.facing * 12
+      });
+      playerState.ammo--;
+      playerState.shootCooldown = character.fireCooldown;
+      if (playerState.ammo === 0) playerState.reloadTimer = character.reloadFrames;
+      updatePlayerAmmoHud(playerState, characterIndex, ammoElement);
+    }
+    if (playerState.invulnerable > 0) playerState.invulnerable--;
+  }
+
+  const playerOneControls = {
+    left: ["KeyA"], right: ["KeyD"], up: ["KeyW"], down: ["KeyS"],
+    shoot: ["Space", "KeyJ"]
+  };
+  const soloPlayerControls = {
+    left: ["KeyA", "ArrowLeft"], right: ["KeyD", "ArrowRight"],
+    up: ["KeyW", "ArrowUp"], down: ["KeyS", "ArrowDown"],
+    shoot: ["Space", "KeyJ"]
+  };
+  const playerTwoControls = {
+    left: ["ArrowLeft"], right: ["ArrowRight"], up: ["ArrowUp"],
+    down: ["ArrowDown"], shoot: ["Enter"]
+  };
+
+  function isControlPressed(keyCodes) {
+    const controlKeys = networkRole === "host" && keyCodes.some(code => remoteControlCodes.includes(code))
+      ? remoteKeys : keys;
+    return keyCodes.some(code => controlKeys[code]);
+  }
+
+  function controlsForPlayer(playerState) {
+    if (playerState === player) return twoPlayerMode ? playerOneControls : soloPlayerControls;
+    return playerTwoControls;
+  }
+
+  function finishGame() {
+    restartBtn.textContent = gameOver
+      ? "REINTENTAR NIVEL"
+      : currentLevel < levels.length ? "SIGUIENTE NIVEL" : "JUGAR DE NUEVO";
+    restartBtn.style.display = "block";
+  }
+
+  function update() {
+    if (!gameStarted || victory || networkRole === "client" ||
+        (networkRole === "host" && !networkPeerConnected)) return;
+    frame++;
+
+    if (gameOver) {
+      getAllPlayers().forEach(playerState => {
+        if (playerState.hp <= 0) {
+          const deathDuration = characterForPlayer(playerState).deadFrames * DEATH_FRAME_DURATION;
+          if (playerState.deathTimer < deathDuration) playerState.deathTimer++;
+        }
+      });
+      if (getAllPlayers().every(playerState =>
+        playerState.hp > 0 ||
+        playerState.deathTimer >= characterForPlayer(playerState).deadFrames * DEATH_FRAME_DURATION
+      )) {
+        finishGame();
+      }
+      return;
+    }
+    if (boss && boss.dying) {
+      boss.deathTimer++;
+      if (boss.deathTimer >= boss.deathDuration) {
+        boss.deathTimer = boss.deathDuration;
+        victory = true;
+        finishGame();
+      }
+      return;
+    }
+
+    updateSinglePlayer(player, controlsForPlayer(player));
+    if (twoPlayerMode) updateSinglePlayer(player2, playerTwoControls);
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.x += b.vx;
+      let hit = false;
+      if (b.x < -20 || b.x > canvas.width + 20) {
+        bullets.splice(i, 1); continue;
+      }
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j];
+        if (b.x >= e.x && b.x <= e.x + e.w && b.y >= e.y && b.y <= e.y + e.h) {
+          e.hp -= 10; hit = true;
+          if (e.hp <= 0) {
+            createExplosion(e.x + e.w/2, e.y + e.h/2, 20);
+            enemies.splice(j, 1);
+            addKill();
+          }
+          break;
+        }
+      }
+      if (!hit && boss && b.x >= boss.x && b.x <= boss.x + boss.w &&
+          b.y >= boss.y && b.y <= boss.y + boss.h) {
+        damageBoss(10);
+        hit = true;
+      }
+      if (hit) bullets.splice(i, 1);
+    }
+
+    for (let i = grenades.length - 1; i >= 0; i--) {
+      const g = grenades[i];
+      g.vy += GRAVITY * .8;
+      g.x += g.vx; g.y += g.vy; g.timer--;
+      if (g.y >= GROUND_Y - 6) {
+        g.y = GROUND_Y - 6; g.vy *= -.5; g.vx *= .7;
+      }
+      if (g.timer <= 0) {
+        createExplosion(g.x, g.y, 95);
+        grenades.splice(i, 1);
+      }
+    }
+
+    for (let i = boneProjectiles.length - 1; i >= 0; i--) {
+      const bone = boneProjectiles[i];
+      bone.vy += 0.42;
+      bone.x += bone.vx;
+      bone.y += bone.vy;
+      bone.rotation += 0.12;
+      if (bone.y >= GROUND_Y - 10) {
+        createDustBurst(bone.x, GROUND_Y - 4);
+        spawnSkeletonMiniBoss(bone.x);
+        boneProjectiles.splice(i, 1);
+      }
+    }
+
+    if (frame % 90 === 0) spawnEnemy();
+    enemies.forEach(e => {
+      if (gameOver) return;
+      const definition = enemyDefinitions[e.type];
+      if (boss && boss.type === "vampire" &&
+          boss.attackType === "feed" && boss.feedTarget === e) {
+        e.vx = 0;
+        e.attackAnimation = 0;
+        return;
+      }
+      const target = getNearestActivePlayer(e.x + e.w / 2, e.y + e.h / 2);
+      if (!target) return;
+      const distance = target.x + target.w / 2 - (e.x + e.w / 2);
+      const direction = Math.sign(distance) || e.dir;
+      e.dir = direction;
+      e.attackCooldown = Math.max(0, e.attackCooldown - 1);
+      e.attackAnimation = Math.max(0, e.attackAnimation - 1);
+
+      if (!definition.ranged) {
+        e.vx = direction * definition.speed;
+        e.x += e.vx;
+        const collidingPlayers = getActivePlayers().filter(playerState =>
+          rectsOverlap(playerState, e)
+        );
+        if (collidingPlayers.length > 0 && e.attackCooldown === 0) {
+          collidingPlayers.forEach(playerState => damagePlayer(definition.contactDamage, playerState));
+          e.attackCooldown = 55;
+          e.attackAnimation = 18;
+        }
+      } else {
+        const distanceToPlayer = Math.abs(distance);
+        if (e.bossSummoned && boss && boss.type === "vampire") {
+          const distanceToBoss = boss.x + boss.w / 2 - (e.x + e.w / 2);
+          const orbitError = Math.abs(distanceToBoss) - e.orbitRadius;
+          if (orbitError > 12) e.vx = Math.sign(distanceToBoss) * definition.speed;
+          else if (orbitError < -12) e.vx = -Math.sign(distanceToBoss) * definition.speed;
+          else e.vx = 0;
+        } else if (distanceToPlayer > 260) e.vx = direction * definition.speed;
+        else if (distanceToPlayer < 150) e.vx = -direction * definition.speed * 1.25;
+        else e.vx = 0;
+        e.x += e.vx;
+        if (e.bossSummoned) e.x = Math.max(0, Math.min(canvas.width - e.w, e.x));
+
+        e.shootTimer--;
+        if (e.shootTimer <= 0 && distanceToPlayer <= definition.attackRange) {
+          const dx = target.x + target.w / 2 - (e.x + e.w / 2);
+          const dy = target.y + target.h / 2 - (e.y + e.h / 2);
+          const distanceToTarget = Math.hypot(dx, dy) || 1;
+          enemyBullets.push({
+            x: e.x + e.w / 2, y: e.y + e.h / 2,
+            vx: dx / distanceToTarget * definition.projectileSpeed,
+            vy: dy / distanceToTarget * definition.projectileSpeed,
+            color: definition.projectileColor,
+            damage: definition.projectileDamage,
+            effect: definition.effect
+          });
+          e.shootTimer = 105;
+          e.attackAnimation = 36;
+        }
+      }
+    });
+    if (gameOver) return;
+
+    if (boss) {
+      const target = getNearestActivePlayer(boss.x + boss.w / 2, boss.y + boss.h / 2);
+      if (!target) return;
+      const playerCenterX = target.x + target.w / 2;
+      const playerCenterY = target.y + target.h / 2;
+      let dx = playerCenterX - (boss.x + boss.w / 2);
+      boss.dir = dx >= 0 ? 1 : -1;
+      boss.y = GROUND_Y - boss.h;
+      boss.animFrame++;
+      boss.boneThrowTimer = Math.max(0, boss.boneThrowTimer - 1);
+      if (boss.type === "minotaur") {
+        const standingOnPlatform = getActivePlayers().some(playerState =>
+          playerState.grounded && playerState.y + playerState.h < GROUND_Y - 20
+        );
+        boss.platformStayTimer = standingOnPlatform ? boss.platformStayTimer + 1 : 0;
+      }
+
+      if (boss.attackCooldown > 0) boss.attackCooldown--;
+      if (boss.type === "vampire") {
+        boss.summonCooldown = Math.max(0, boss.summonCooldown - 1);
+        boss.feedCooldown = Math.max(0, boss.feedCooldown - 1);
+      }
+      if (boss.type === "medusa" && boss.phase === "large") {
+        const distance = Math.abs(dx);
+        boss.vx = distance > 380 ? boss.dir * 1.2 : distance < 250 ? -boss.dir * 1.1 : 0;
+        boss.x += boss.vx;
+        boss.x = Math.max(300, Math.min(canvas.width - boss.w - 10, boss.x));
+
+        if (boss.attackWindup > 0) {
+          boss.attackWindup--;
+          if (boss.attackWindup === 0) {
+            const shotX = boss.x + boss.w / 2;
+            const shotY = boss.y + boss.h * 0.4;
+            const aimX = boss.aimX - shotX;
+            const aimY = boss.aimY - shotY;
+            const aimLength = Math.hypot(aimX, aimY) || 1;
+            enemyBullets.push({
+              x: shotX, y: shotY,
+              vx: aimX / aimLength * 5.5,
+              vy: aimY / aimLength * 5.5,
+              color: "#d9a7ff", damage: 10, effect: "medusaSlow"
+            });
+            boss.attackCooldown = 60;
+          }
+        } else if (boss.attackCooldown === 0) {
+          boss.aimX = Math.max(12, Math.min(canvas.width - 12, playerCenterX + target.vx * 12));
+          boss.aimY = Math.max(20, Math.min(GROUND_Y - 15, playerCenterY + target.vy * 5));
+          boss.attackWindup = 40;
+          boss.animFrame = 0;
+        }
+      } else if (boss.type === "medusa") {
+        if (boss.attackWindup > 0) {
+          boss.vx = 0;
+          boss.attackWindup--;
+          if (boss.attackWindup === 0) {
+            const strike = {
+              x: boss.dir > 0 ? boss.x + boss.w - 8 : boss.x - 58,
+              y: boss.y + boss.h * 0.3,
+              w: 66, h: boss.h * 0.58
+            };
+            getActivePlayers().forEach(playerState => {
+              if (rectsOverlap(playerState, strike) &&
+                  damagePlayer(18, playerState)) applyMedusaSlow(playerState);
+            });
+            boss.attackCooldown = 70;
+          }
+        } else if (Math.abs(dx) <= 120) {
+          boss.vx = 0;
+          if (boss.attackCooldown === 0) {
+            boss.attackWindup = 28;
+            boss.animFrame = 0;
+          }
+        } else {
+          boss.vx = boss.dir * 2.7;
+          boss.x += boss.dir * 2.7;
+        }
+      } else if (boss.type === "vampire") {
+        if (boss.attackType === "feed") {
+          boss.vx = 0;
+          if (!boss.feedTarget || !enemies.includes(boss.feedTarget)) {
+            boss.attackWindup = 0;
+            boss.attackType = null;
+            boss.feedTarget = null;
+            boss.feedCooldown = 60;
+          } else {
+            boss.attackWindup--;
+            if (boss.attackWindup === 0) {
+              const targetIndex = enemies.indexOf(boss.feedTarget);
+              if (targetIndex !== -1) {
+                const target = enemies[targetIndex];
+                enemies.splice(targetIndex, 1);
+                const healed = Math.min(90, boss.maxHp - boss.hp);
+                boss.hp += healed;
+                boss.healAmount = healed;
+                boss.healTextUntil = frame + 60;
+                for (let i = 0; i < 12; i++) {
+                  particles.push({
+                    x: target.x + target.w / 2, y: target.y + target.h / 2,
+                    vx: (Math.random() - .5) * 5,
+                    vy: (Math.random() - .5) * 5,
+                    life: 22 + Math.random() * 12,
+                    color: i % 2 === 0 ? "#b8214b" : "#ed5a7a"
+                  });
+                }
+              }
+              boss.attackType = null;
+              boss.feedTarget = null;
+              boss.feedCooldown = 300;
+              boss.attackCooldown = 45;
+            }
+          }
+        } else if (boss.attackType === "summon") {
+          boss.vx = 0;
+          boss.attackWindup--;
+          if (boss.attackWindup === 0) {
+            summonVampires();
+            boss.attackType = null;
+            boss.attackCooldown = 60;
+          }
+        } else {
+          const distance = Math.abs(dx);
+          if (distance > 360) boss.vx = boss.dir * 1.2;
+          else if (distance < 220) boss.vx = -boss.dir * 1.1;
+          else boss.vx = 0;
+          boss.x += boss.vx;
+          boss.x = Math.max(50, Math.min(canvas.width - boss.w - 10, boss.x));
+
+          if (boss.attackWindup > 0) {
+            boss.attackWindup--;
+            if (boss.attackWindup === 0) {
+              const shotX = boss.x + boss.w / 2;
+              const shotY = boss.y + boss.h * 0.4;
+              const aimX = boss.aimX - shotX;
+              const aimY = boss.aimY - shotY;
+              const aimLength = Math.hypot(aimX, aimY) || 1;
+              enemyBullets.push({
+                x: shotX, y: shotY,
+                vx: aimX / aimLength * 5.8,
+                vy: aimY / aimLength * 5.8,
+                color: "#de69cb", damage: 14
+              });
+              boss.attackCooldown = 75;
+              boss.attackType = null;
+            }
+          } else {
+            const summoned = enemies.filter(enemy => enemy.bossSummoned);
+            let feedTarget = null;
+            let closestDistance = VAMPIRE_MINION_ORBIT_RADIUS +
+              enemyDefinitions.vampireBoss.drawWidth + 30;
+            if (boss.hp < boss.maxHp && boss.feedCooldown === 0) {
+              summoned.forEach(enemy => {
+                const distanceToEnemy = Math.abs(
+                  enemy.x + enemy.w / 2 - (boss.x + boss.w / 2)
+                );
+                if (distanceToEnemy < closestDistance) {
+                  closestDistance = distanceToEnemy;
+                  feedTarget = enemy;
+                }
+              });
+            }
+            if (feedTarget) {
+              boss.feedTarget = feedTarget;
+              boss.attackType = "feed";
+              boss.attackWindup = 42;
+              boss.animFrame = 0;
+            } else if (boss.summonCooldown === 0 && summoned.length < 3) {
+              boss.attackType = "summon";
+              boss.attackWindup = 42;
+              boss.summonCooldown = 420;
+              boss.animFrame = 0;
+            } else {
+              if (boss.summonCooldown === 0 && summoned.length >= 3) {
+                boss.summonCooldown = 90;
+              }
+              if (boss.attackCooldown === 0) {
+                boss.aimX = Math.max(12, Math.min(canvas.width - 12, playerCenterX + target.vx * 10));
+                boss.aimY = Math.max(20, Math.min(GROUND_Y - 15, playerCenterY + target.vy * 5));
+                boss.attackWindup = 36;
+                boss.attackType = "shot";
+                boss.animFrame = 0;
+              }
+            }
+          }
+        }
+      } else {
+        const reach = boss.type === "minotaur" ? 120 : 108;
+        if (boss.attackWindup > 0) {
+          boss.vx = 0;
+          boss.attackWindup--;
+          if (boss.attackWindup === 0) {
+            if (boss.attackType === "slam") {
+              getActivePlayers().forEach(playerState => {
+                if (playerState.grounded && playerState.y + playerState.h < GROUND_Y - 20) {
+                  playerState.grounded = false;
+                  playerState.vy = 8;
+                  playerState.platformDropTimer = 45;
+                }
+              });
+              createDustBurst(boss.x + boss.w / 2 + boss.dir * 24, GROUND_Y - 4);
+              boss.platformStayTimer = 0;
+              boss.attackCooldown = 130;
+            } else {
+              const strike = {
+                x: boss.dir > 0 ? boss.x + boss.w - 12 : boss.x - reach + 12,
+                y: boss.y + boss.h * 0.25,
+                w: reach, h: boss.h * 0.65
+              };
+              getActivePlayers().forEach(playerState => {
+                if (rectsOverlap(playerState, strike)) {
+                  damagePlayer(boss.type === "minotaur" ? 24 : 28, playerState);
+                }
+              });
+              boss.attackCooldown = boss.type === "minotaur" ? 85 : 72;
+            }
+            boss.attackType = null;
+          }
+        } else if (boss.type === "minotaur" && boss.platformStayTimer >= 180 &&
+                   boss.attackCooldown === 0) {
+          boss.vx = 0;
+          boss.attackWindup = 45;
+          boss.attackType = "slam";
+          boss.animFrame = 0;
+        } else if (Math.abs(dx) <= reach) {
+          boss.vx = 0;
+          if (boss.attackCooldown === 0) {
+            boss.attackWindup = boss.type === "minotaur" ? 34 : 26;
+            boss.attackType = "melee";
+            boss.animFrame = 0;
+          }
+        } else {
+          boss.vx = boss.dir * (boss.type === "minotaur" ? 2.2 : 2.5);
+          boss.x += boss.vx;
+        }
+        const minX = boss.type === "skeletonKing"
+          ? boss.visualSize / 2 - boss.w / 2 : 0;
+        const maxX = boss.type === "skeletonKing"
+          ? canvas.width - boss.visualSize / 2 - boss.w / 2
+          : canvas.width - boss.w;
+        boss.x = Math.max(minX, Math.min(maxX, boss.x));
+      }
+    }
+
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
+      const eb = enemyBullets[i];
+      eb.x += eb.vx; eb.y += eb.vy;
+      if (eb.x < -10 || eb.x > canvas.width + 10 || eb.y < -10 || eb.y > canvas.height + 10) {
+        enemyBullets.splice(i, 1); continue;
+      }
+      const hitPlayer = getActivePlayers().find(playerState =>
+        eb.x >= playerState.x && eb.x <= playerState.x + playerState.w &&
+        eb.y >= playerState.y && eb.y <= playerState.y + playerState.h
+      );
+      if (hitPlayer) {
+        if (damagePlayer(eb.damage || 10, hitPlayer) && eb.effect === "medusaSlow") {
+          applyMedusaSlow(hitPlayer);
+        }
+        enemyBullets.splice(i, 1);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      if (p.type === "dust") {
+        p.vx *= 0.98;
+        p.vy += 0.12;
+      }
+      p.x += p.vx; p.y += p.vy; p.life--;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x &&
+           a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Usa el fondo propio de cada nivel y su arena de jefe.
+    const darkArena = bossSpawned;
+    const level = currentLevelData();
+    const background = darkArena ? level.bossBackground : level.normalBackground;
+    ctx.fillStyle = darkArena ? "#100d19" : "#47312e";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (background.complete && background.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = true;
+    }
+    ctx.fillStyle = darkArena ? "rgba(13,8,24,.24)" : "rgba(102,39,20,.14)";
+    ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+    ctx.fillStyle = darkArena ? "#121018" : "#29201d";
+    ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+    ctx.fillStyle = darkArena ? "#4c3a5b" : "#c65c32";
+    ctx.fillRect(0, GROUND_Y, canvas.width, 8);
+    ctx.fillStyle = darkArena ? "#282131" : "#4b3027";
+    for (let x = 0; x < canvas.width; x += 70) {
+      ctx.fillRect(x + (frame % 70), GROUND_Y + 24, 32, 5);
+    }
+    ctx.strokeStyle = darkArena ? "rgba(127,83,151,.55)" : "rgba(255,116,43,.7)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      const x = i * 113 + 18;
+      ctx.beginPath();
+      ctx.moveTo(x, GROUND_Y + 15);
+      ctx.lineTo(x + 8, GROUND_Y + 27);
+      ctx.lineTo(x - 3, GROUND_Y + 37);
+      ctx.stroke();
+    }
+
+    platforms.forEach(p => {
+      ctx.fillStyle = darkArena ? "#554662" : "#94634b";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.fillStyle = darkArena ? "#30263b" : "#542f2a";
+      ctx.fillRect(p.x, p.y + p.h - 4, p.w, 4);
+      ctx.strokeStyle = darkArena ? "#1b1524" : "#351d1b";
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+    });
+
+    getAllPlayers().forEach(playerState => {
+      const character = characterForPlayer(playerState);
+      const controls = controlsForPlayer(playerState);
+      const isDead = playerState.hp <= 0;
+      if (!isDead && playerState.invulnerable > 0 && Math.floor(frame / 5) % 2 !== 0) return;
+      const shooting = controls.shoot.some(code => keys[code]) &&
+        playerState.reloadTimer === 0 && playerState.ammo > 0 && !isDead;
+      const sprite = isDead ? character.dead :
+        (shooting ? character.shot : (Math.abs(playerState.vx) > 0
+          ? character.run : character.idle));
+      const columns = isDead ? character.deadFrames :
+        (shooting ? character.shotFrames : (Math.abs(playerState.vx) > 0
+          ? character.runFrames : character.idleFrames));
+      const animationFrame = isDead
+        ? Math.min(character.deadFrames - 1, Math.floor(playerState.deathTimer / DEATH_FRAME_DURATION))
+        : Math.floor(frame / (shooting ? 3 : 7)) % columns;
+      ctx.save();
+      ctx.translate(playerState.x + playerState.w / 2, 0);
+      ctx.scale(playerState.facing, 1);
+      ctx.translate(-playerState.w / 2, 0);
+      drawSpriteFrame(ctx, sprite, columns, animationFrame,
+        -25, playerState.y - 40, 90, 90);
+      ctx.restore();
+
+      if (playerState.freezeTimer > 0) {
+        ctx.strokeStyle = "#a9f3ff";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(playerState.x - 4, playerState.y - 4,
+          playerState.w + 8, playerState.h + 8);
+      }
+    });
+
+    enemies.forEach(e => {
+      const sprites = enemySprites[e.type];
+      const definition = enemyDefinitions[e.type];
+      const pose = e.attackAnimation > 0 ? sprites.attack :
+        (Math.abs(e.vx) > 0.2 ? sprites.run : sprites.idle);
+      const animationFrame = Math.floor(frame / (e.attackAnimation > 0 ? 3 : 7));
+      const row = definition.directional ? (e.dir > 0 ? 3 : 2) : 0;
+
+      ctx.save();
+      ctx.translate(e.x + e.w / 2, 0);
+      if (!definition.directional) ctx.scale(e.dir, 1);
+      const drawY = e.y + e.h - definition.drawHeight +
+        (e.type === "skeletonMiniBoss" ? definition.drawHeight * 0.16 : 0);
+      if (pose.frames) {
+        drawPose(ctx, pose, animationFrame % poseFrameCount(pose),
+          -definition.drawWidth / 2, drawY, definition.drawWidth, definition.drawHeight);
+      } else {
+        drawSpriteFrame(
+          ctx, pose.image, pose.columns, animationFrame,
+          -definition.drawWidth / 2, drawY,
+          definition.drawWidth, definition.drawHeight,
+          pose.rows, row
+        );
+      }
+      ctx.restore();
+
+      if (e.type === "skeletonMiniBoss") {
+        const barWidth = 56;
+        const barY = e.y - 45;
+        ctx.fillStyle = "#160f12";
+        ctx.fillRect(e.x + e.w / 2 - barWidth / 2, barY, barWidth, 6);
+        ctx.fillStyle = "#c9b458";
+        ctx.fillRect(e.x + e.w / 2 - barWidth / 2 + 1, barY + 1,
+          (barWidth - 2) * Math.max(0, e.hp / definition.hp), 4);
+      }
+    });
+
+    if (boss) {
+      const attacking = boss.attackWindup > 0 || boss.boneThrowTimer > 0;
+      let pose;
+      if (boss.dying) pose = boss.sprites.dead;
+      else if (boss.type === "medusa" && attacking) {
+        pose = boss.phase === "large" ? boss.sprites.rangedAttack : boss.sprites.meleeAttack;
+      } else {
+        pose = attacking ? boss.sprites.attack :
+          (Math.abs(boss.vx) > 0.2 ? boss.sprites.run : boss.sprites.idle);
+      }
+      const framesPerPose = boss.type === "skeletonKing" ? 6 :
+        attacking ? (boss.type === "medusa" && boss.phase === "large" ? 8 : 4) : 8;
+      const animationFrame = boss.dying
+        ? Math.min(poseFrameCount(pose) - 1, Math.floor(boss.deathTimer / DEATH_FRAME_DURATION))
+        : Math.floor(boss.animFrame / framesPerPose) % poseFrameCount(pose);
+      const visualSize = boss.type === "medusa"
+        ? (boss.phase === "large" ? 190 : 142)
+        : boss.visualSize;
+      const spriteY = boss.y + boss.h - visualSize +
+        (boss.type === "vampire" ? visualSize * 0.3 : 0) +
+        (boss.type === "skeletonKing" ? visualSize * 0.16 : 0);
+      const row = boss.type === "vampire" && boss.dir > 0 ? 3 :
+        boss.type === "vampire" ? 2 : 0;
+      ctx.save();
+      ctx.translate(boss.x + boss.w / 2, 0);
+      ctx.scale(boss.dir, 1);
+      drawPose(ctx, pose, animationFrame, -visualSize / 2,
+        spriteY, visualSize, visualSize, row);
+      ctx.restore();
+
+      if (boss.type === "minotaur" && boss.attackType === "slam" && boss.attackWindup > 0) {
+        const progress = 1 - boss.attackWindup / 45;
+        const shockwaveWidth = 20 + progress * canvas.width;
+        const centerX = boss.x + boss.w / 2;
+        ctx.strokeStyle = "rgba(255, 190, 70, .9)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(Math.max(0, centerX - shockwaveWidth), GROUND_Y - 2);
+        ctx.lineTo(Math.min(canvas.width, centerX + shockwaveWidth), GROUND_Y - 2);
+        ctx.stroke();
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "bold 15px Courier New";
+        ctx.textAlign = "center";
+        ctx.fillText("¡GOLPE AL SUELO!", centerX, boss.y - 12);
+
+        if (progress > 0.5) {
+          const stabProgress = Math.min(1, (progress - 0.5) * 2);
+          const pivotX = centerX + boss.dir * 24;
+          const pivotY = boss.y + boss.h * 0.52;
+          const bladeLength = GROUND_Y - pivotY - 3;
+          ctx.save();
+          ctx.translate(pivotX, pivotY);
+          ctx.rotate(-boss.dir * (1 - stabProgress) * 0.95);
+          ctx.strokeStyle = "#392b23";
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, 17);
+          ctx.stroke();
+          ctx.strokeStyle = "#b77b43";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-12, 16);
+          ctx.lineTo(12, 16);
+          ctx.stroke();
+          ctx.fillStyle = "#b9d1db";
+          ctx.strokeStyle = "#35434a";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-4, 18);
+          ctx.lineTo(4, 18);
+          ctx.lineTo(2, bladeLength - 10);
+          ctx.lineTo(0, bladeLength);
+          ctx.lineTo(-2, bladeLength - 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#eef7f7";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-1, 21);
+          ctx.lineTo(-1, bladeLength - 12);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      if (boss.type === "skeletonKing" && !boss.dying) {
+        const crownX = boss.x + boss.w / 2;
+        const crownY = boss.y + boss.h - visualSize * 0.72 + visualSize * 0.16;
+        const crownScale = visualSize / 205;
+        ctx.fillStyle = "#f1c40f";
+        ctx.beginPath();
+        ctx.moveTo(crownX - 18 * crownScale, crownY + 13 * crownScale);
+        ctx.lineTo(crownX - 16 * crownScale, crownY);
+        ctx.lineTo(crownX - 7 * crownScale, crownY + 7 * crownScale);
+        ctx.lineTo(crownX, crownY - 2 * crownScale);
+        ctx.lineTo(crownX + 7 * crownScale, crownY + 7 * crownScale);
+        ctx.lineTo(crownX + 16 * crownScale, crownY);
+        ctx.lineTo(crownX + 18 * crownScale, crownY + 13 * crownScale);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (boss.type === "skeletonKing" && boss.boneThrowTimer > 0) {
+        ctx.fillStyle = "#f4e3b2";
+        ctx.font = "bold 15px Courier New";
+        ctx.textAlign = "center";
+        ctx.fillText("¡HUESOS INVOCADOS!", boss.x + boss.w / 2, boss.y - 12);
+      }
+
+      if ((boss.type === "medusa" && boss.phase === "large" || boss.type === "vampire") &&
+          boss.attackWindup > 0 && boss.attackType !== "feed" && boss.attackType !== "summon") {
+        ctx.save();
+        ctx.strokeStyle = boss.type === "medusa"
+          ? "rgba(224,167,255,.82)" : "rgba(234,131,208,.82)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(boss.x + boss.w / 2, boss.y + boss.h * 0.4);
+        ctx.lineTo(boss.aimX, boss.aimY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(boss.aimX, boss.aimY, 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (boss.type === "vampire") {
+        const centerX = boss.x + boss.w / 2;
+        ctx.textAlign = "center";
+        ctx.font = "bold 15px Courier New";
+        if (boss.attackType === "summon") {
+          ctx.fillStyle = "#f3a5db";
+          ctx.fillText("¡INVOCANDO VAMPIROS!", centerX, boss.y - 12);
+        } else if (boss.attackType === "feed" && boss.feedTarget) {
+          ctx.strokeStyle = "rgba(227, 54, 100, .9)";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(boss.feedTarget.x + boss.feedTarget.w / 2,
+            boss.feedTarget.y + boss.feedTarget.h / 2);
+          ctx.lineTo(centerX, boss.y + boss.h * 0.35);
+          ctx.stroke();
+          ctx.fillStyle = "#ff7894";
+          ctx.fillText("¡DEVORANDO!", centerX, boss.y - 12);
+        }
+        if (frame < boss.healTextUntil) {
+          ctx.fillStyle = "#7dff9d";
+          ctx.fillText(`+${boss.healAmount} VIDA`, centerX, boss.y - 32);
+        }
+      }
+
+      ctx.fillStyle = "#000";
+      ctx.fillRect(250, 20, 300, 18);
+      ctx.fillStyle = boss.type === "medusa" && boss.phase === "medium" ? "#9b59b6" : boss.barColor;
+      ctx.fillRect(252, 22, 296 * Math.max(0, boss.hp / boss.maxHp), 14);
+      ctx.strokeStyle = "#fff";
+      ctx.strokeRect(250, 20, 300, 18);
+      ctx.fillStyle = "#fff";
+      ctx.font = "12px Courier New";
+      ctx.textAlign = "center";
+      const bossTitle = boss.type === "medusa"
+        ? `MEDUSA · FASE ${boss.phase === "large" ? "GRANDE" : "MEDIANA"}`
+        : boss.name;
+      ctx.fillText(bossTitle, 400, 15);
+    }
+
+    boneProjectiles.forEach(bone => {
+      ctx.save();
+      ctx.translate(bone.x, bone.y);
+      ctx.rotate(bone.rotation);
+      ctx.fillStyle = "#efe2c2";
+      ctx.fillRect(-10, -2, 20, 4);
+      ctx.beginPath();
+      ctx.arc(-10, -3, 4, 0, Math.PI * 2);
+      ctx.arc(-10, 3, 4, 0, Math.PI * 2);
+      ctx.arc(10, -3, 4, 0, Math.PI * 2);
+      ctx.arc(10, 3, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    ctx.fillStyle = "#f1c40f";
+    bullets.forEach(b => ctx.fillRect(b.x, b.y, 12, 4));
+
+    enemyBullets.forEach(eb => {
+      ctx.fillStyle = eb.color || "#ff4757";
+      ctx.beginPath(); ctx.arc(eb.x, eb.y, 5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.fillStyle = "#27ae60";
+    grenades.forEach(g => {
+      ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#111"; ctx.stroke();
+    });
+
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / (p.maxLife || 40));
+      ctx.fillStyle = p.color;
+      if (p.type === "dust") {
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.size, p.size * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(p.x, p.y, 5, 5);
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    const playerDeathFinished = gameOver && getAllPlayers().every(playerState =>
+      playerState.hp <= 0 &&
+      playerState.deathTimer >= characterForPlayer(playerState).deadFrames * DEATH_FRAME_DURATION
+    );
+    if (playerDeathFinished || victory) {
+      ctx.fillStyle = "rgba(0,0,0,.78)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = "center";
+      ctx.font = "bold 43px Courier New";
+      ctx.fillStyle = victory ? "#2ecc71" : "#e74c3c";
+      const endMessage = victory
+        ? currentLevel === levels.length ? "¡CAMPAÑA COMPLETA!" : `¡NIVEL ${currentLevel} SUPERADO!`
+        : "GAME OVER";
+      ctx.fillText(endMessage, canvas.width / 2, 210);
+      ctx.fillStyle = "#fff";
+      ctx.font = "20px Courier New";
+      ctx.fillText("Bajas: " + kills, canvas.width / 2, 250);
+      const nextAction = victory && currentLevel < levels.length
+        ? "Presiona [R] para el siguiente nivel"
+        : "Presiona [R] para volver a jugar";
+      ctx.fillText(nextAction, canvas.width / 2, 290);
+    }
+  }
+
+  function resetLevel() {
+    const character = characters[selectedCharacter];
+    player.x = 100; player.y = GROUND_Y - 50; player.w = 40; player.h = 50;
+    player.vx = 0; player.vy = 0; player.speed = character.speed;
+    player.hp = 100; player.grenades = 10; player.ammo = character.magazineSize;
+    player.reloadTimer = 0;
+    player.slowStacks = 0; player.slowTimer = 0; player.freezeTimer = 0;
+    player.grounded = false; player.crouching = false; player.facing = 1;
+    player.platformDropTimer = 0;
+    player.shootCooldown = 0; player.invulnerable = 0; player.deathTimer = 0;
+    hpEl.textContent = "100"; grenadesEl.textContent = "10";
+    updatePlayerHealthHud(player);
+    const character2 = characters[selectedCharacter2];
+    player2.x = 160; player2.y = GROUND_Y - 50; player2.w = 40; player2.h = 50;
+    player2.vx = 0; player2.vy = 0; player2.speed = character2.speed;
+    player2.hp = 100; player2.grenades = 10; player2.ammo = character2.magazineSize;
+    player2.reloadTimer = 0; player2.slowStacks = 0; player2.slowTimer = 0;
+    player2.freezeTimer = 0; player2.grounded = false; player2.crouching = false;
+    player2.facing = 1; player2.platformDropTimer = 0;
+    player2.shootCooldown = 0; player2.invulnerable = 0; player2.deathTimer = 0;
+    hp2El.textContent = "100"; grenades2El.textContent = "10";
+    updatePlayerHealthHud(player2);
+    updatePlayerStatus(player);
+    updatePlayerStatus(player2);
+    updateAmmoHud();
+    kills = 0; killsEl.textContent = "0";
+    updateLevelHud();
+    bullets = []; enemyBullets = []; grenades = []; enemies = []; particles = [];
+    boneProjectiles = [];
+    boss = null; bossSpawned = false; frame = 0;
+    gameOver = false; victory = false;
+    for (const key in keys) keys[key] = false;
+    clearRemoteKeys();
+    restartBtn.textContent = "VOLVER A JUGAR";
+    restartBtn.style.display = "none";
+  }
+
+  function resetGame() {
+    currentLevel = 1;
+    resetLevel();
+  }
+
+  function continueAfterEnd() {
+    if (victory && currentLevel < levels.length) {
+      currentLevel++;
+      resetLevel();
+    } else if (gameOver) {
+      resetLevel();
+    } else {
+      resetGame();
+    }
+  }
+
+  characters.forEach(character => {
+    [character.idle, character.run, character.shot, character.dead].forEach(image => {
+      image.addEventListener("load", draw);
+    });
+  });
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2517 @@
+/* =========================================================
+   GAMEMIND
+   ADN DEL JUGADOR
+   ESTILO GAMING / FUTURISTA / 3D
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+:root {
+
+    --fondo: #03050c;
+    --fondo-2: #080d1c;
+    --panel: #0b1224;
+    --panel-2: #101a31;
+
+    --morado: #8b5cf6;
+    --morado-claro: #b794ff;
+
+    --cyan: #22d3ee;
+    --cyan-brillante: #00e5ff;
+
+    --azul: #2563eb;
+
+    --verde: #34d399;
+
+    --amarillo: #facc15;
+
+    --rojo: #fb7185;
+
+    --blanco: #f8fafc;
+
+    --gris: #9ca8bd;
+
+    --borde:
+        rgba(139, 92, 246, 0.35);
+}
+
+
+/* =========================================================
+   BODY
+========================================================= */
+
+body {
+
+    min-height: 100vh;
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    color: var(--blanco);
+
+    line-height: 1.6;
+
+    overflow-x: hidden;
+
+    background:
+
+        radial-gradient(
+            circle at 15% 15%,
+            rgba(139, 92, 246, 0.20),
+            transparent 28%
+        ),
+
+        radial-gradient(
+            circle at 85% 25%,
+            rgba(34, 211, 238, 0.13),
+            transparent 28%
+        ),
+
+        radial-gradient(
+            circle at 50% 90%,
+            rgba(37, 99, 235, 0.12),
+            transparent 35%
+        ),
+
+        linear-gradient(
+            135deg,
+            #02040a,
+            #07101e 50%,
+            #050713
+        );
+
+    position: relative;
+}
+
+
+/* =========================================================
+   CUADRÍCULA FUTURISTA
+========================================================= */
+
+body::before {
+
+    content: "";
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: -2;
+
+    pointer-events: none;
+
+    background-image:
+
+        linear-gradient(
+            rgba(34, 211, 238, 0.035) 1px,
+            transparent 1px
+        ),
+
+        linear-gradient(
+            90deg,
+            rgba(139, 92, 246, 0.035) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        45px 45px;
+}
+
+
+/* =========================================================
+   BRILLO AMBIENTAL
+========================================================= */
+
+body::after {
+
+    content: "";
+
+    position: fixed;
+
+    width: 500px;
+
+    height: 500px;
+
+    left: 50%;
+
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(139, 92, 246, 0.08),
+            transparent 70%
+        );
+
+    filter:
+        blur(40px);
+
+    pointer-events: none;
+
+    z-index: -1;
+}
+
+
+/* =========================================================
+   CONTENEDOR
+========================================================= */
+
+.container {
+
+    width:
+        min(1100px, 92%);
+
+    margin:
+        0 auto;
+
+    padding:
+        55px 0 70px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.header {
+
+    position: relative;
+
+    text-align: center;
+
+    padding:
+        42px 35px 38px;
+
+    margin-bottom:
+        32px;
+
+    border-radius:
+        28px;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(15, 23, 42, 0.96),
+            rgba(8, 13, 28, 0.96)
+        );
+
+    border:
+        1px solid
+        rgba(139, 92, 246, 0.35);
+
+    box-shadow:
+
+        0 30px 70px
+        rgba(0, 0, 0, 0.50),
+
+        inset 0 1px 0
+        rgba(255, 255, 255, 0.05);
+
+    overflow:
+        hidden;
+
+    transform:
+        perspective(1200px)
+        rotateX(1deg);
+}
+
+
+/* =========================================================
+   LINEA SUPERIOR DEL HEADER
+========================================================= */
+
+.header::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+
+    left: 10%;
+
+    width: 80%;
+
+    height: 3px;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            transparent,
+            var(--morado),
+            var(--cyan),
+            var(--morado),
+            transparent
+        );
+
+    box-shadow:
+
+        0 0 12px
+        var(--morado),
+
+        0 0 25px
+        var(--cyan);
+}
+
+
+/* =========================================================
+   LUZ DEL HEADER
+========================================================= */
+
+.header::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 350px;
+
+    height: 350px;
+
+    right: -180px;
+
+    top: -180px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(139, 92, 246, 0.20),
+            transparent 70%
+        );
+
+    filter:
+        blur(10px);
+
+    pointer-events:
+        none;
+}
+
+
+/* =========================================================
+   INDICADOR PASO 2
+========================================================= */
+
+.step-indicator {
+
+    position: relative;
+
+    z-index: 2;
+
+    display:
+        inline-block;
+
+    margin-bottom:
+        12px;
+
+    color:
+        var(--cyan);
+
+    font-size:
+        0.72rem;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        3px;
+
+    text-transform:
+        uppercase;
+
+    text-shadow:
+        0 0 12px
+        rgba(34, 211, 238, 0.5);
+}
+
+
+/* =========================================================
+   TITULO
+========================================================= */
+
+.header h1 {
+
+    position: relative;
+
+    z-index: 2;
+
+    font-size:
+        clamp(2.4rem, 6vw, 4rem);
+
+    line-height:
+        1.1;
+
+    margin-bottom:
+        14px;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        -1px;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            #ffffff,
+            var(--morado-claro),
+            var(--cyan)
+        );
+
+    -webkit-background-clip:
+        text;
+
+    background-clip:
+        text;
+
+    color:
+        transparent;
+
+    text-shadow:
+        0 0 30px
+        rgba(139, 92, 246, 0.15);
+}
+
+
+/* =========================================================
+   DESCRIPCION HEADER
+========================================================= */
+
+.header p {
+
+    position:
+        relative;
+
+    z-index:
+        2;
+
+    max-width:
+        700px;
+
+    margin:
+        0 auto;
+
+    color:
+        var(--gris);
+
+    font-size:
+        1.05rem;
+}
+
+
+/* =========================================================
+   FORMULARIO
+========================================================= */
+
+#form-dna {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        22px;
+}
+
+
+/* =========================================================
+   FIELDSET
+========================================================= */
+
+.dna-fieldset {
+
+    position:
+        relative;
+
+    min-width:
+        0;
+
+    padding:
+        30px 25px 25px;
+
+    border-radius:
+        22px;
+
+    border:
+        1px solid
+        rgba(139, 92, 246, 0.28);
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(13, 20, 39, 0.96),
+            rgba(7, 12, 25, 0.96)
+        );
+
+    box-shadow:
+
+        0 20px 45px
+        rgba(0, 0, 0, 0.35),
+
+        inset 0 1px 0
+        rgba(255, 255, 255, 0.035);
+
+    overflow:
+        hidden;
+
+    transition:
+        border-color .3s ease,
+        transform .3s ease,
+        box-shadow .3s ease;
+}
+
+
+/* línea lateral */
+
+.dna-fieldset::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+
+    left: 0;
+
+    width: 3px;
+
+    height: 100%;
+
+    background:
+
+        linear-gradient(
+            to bottom,
+            var(--cyan),
+            var(--morado),
+            transparent
+        );
+
+    box-shadow:
+        0 0 15px
+        rgba(34, 211, 238, .45);
+}
+
+
+/* brillo interno */
+
+.dna-fieldset::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 200px;
+
+    height: 200px;
+
+    right: -120px;
+
+    bottom: -120px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(139, 92, 246, .08);
+
+    filter:
+        blur(25px);
+
+    pointer-events:
+        none;
+}
+
+
+.dna-fieldset:hover {
+
+    border-color:
+        rgba(139, 92, 246, .55);
+
+    box-shadow:
+
+        0 25px 55px
+        rgba(0, 0, 0, .45),
+
+        0 0 25px
+        rgba(139, 92, 246, .07);
+}
+
+
+/* =========================================================
+   LEGEND
+========================================================= */
+
+.dna-fieldset legend {
+
+    padding:
+        0 12px;
+
+    margin-left:
+        4px;
+
+    color:
+        white;
+
+    font-size:
+        1.05rem;
+
+    font-weight:
+        900;
+
+    background:
+        transparent;
+}
+
+
+.dna-fieldset legend::before {
+
+    content:
+        "●";
+
+    margin-right:
+        8px;
+
+    color:
+        var(--cyan);
+
+    font-size:
+        .65rem;
+
+    text-shadow:
+        0 0 10px
+        var(--cyan);
+}
+
+
+/* =========================================================
+   TEXTO DE LOS FIELDSETS
+========================================================= */
+
+.dna-fieldset > p {
+
+    color:
+        var(--gris);
+
+    font-size:
+        .9rem;
+
+    margin-bottom:
+        18px;
+}
+
+
+/* =========================================================
+   SLIDER GROUP
+========================================================= */
+
+.slider-group {
+
+    position:
+        relative;
+
+    margin-bottom:
+        27px;
+}
+
+
+.slider-group:last-child {
+
+    margin-bottom:
+        0;
+}
+
+
+.slider-group > label {
+
+    display:
+        block;
+
+    margin-bottom:
+        10px;
+
+    color:
+        white;
+
+    font-size:
+        .95rem;
+
+    font-weight:
+        800;
+}
+
+
+/* =========================================================
+   CONTENEDOR DEL SLIDER
+========================================================= */
+
+.slider-container {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        70px 1fr 70px;
+
+    align-items:
+        center;
+
+    gap:
+        12px;
+}
+
+
+.slider-container span {
+
+    color:
+        #7e8aa3;
+
+    font-size:
+        .72rem;
+
+    white-space:
+        nowrap;
+}
+
+
+.slider-container span:last-child {
+
+    text-align:
+        right;
+}
+
+
+/* =========================================================
+   SLIDER
+========================================================= */
+
+.slider-container input[type="range"] {
+
+    width:
+        100%;
+
+    height:
+        6px;
+
+    appearance:
+        none;
+
+    -webkit-appearance:
+        none;
+
+    border-radius:
+        20px;
+
+    outline:
+        none;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            var(--morado),
+            var(--cyan)
+        );
+
+    box-shadow:
+        0 0 12px
+        rgba(34, 211, 238, .18);
+}
+
+
+/* Chrome */
+
+.slider-container input[type="range"]::-webkit-slider-thumb {
+
+    appearance:
+        none;
+
+    -webkit-appearance:
+        none;
+
+    width:
+        18px;
+
+    height:
+        18px;
+
+    border-radius:
+        50%;
+
+    background:
+        #111827;
+
+    border:
+        3px solid
+        var(--cyan);
+
+    box-shadow:
+
+        0 0 8px
+        var(--cyan),
+
+        0 0 18px
+        rgba(34, 211, 238, .5);
+
+    cursor:
+        pointer;
+
+    transition:
+        transform .2s ease;
+}
+
+
+.slider-container input[type="range"]::-webkit-slider-thumb:hover {
+
+    transform:
+        scale(1.25);
+}
+
+
+/* Firefox */
+
+.slider-container input[type="range"]::-moz-range-thumb {
+
+    width:
+        18px;
+
+    height:
+        18px;
+
+    border-radius:
+        50%;
+
+    background:
+        #111827;
+
+    border:
+        3px solid
+        var(--cyan);
+
+    box-shadow:
+        0 0 10px
+        var(--cyan);
+
+    cursor:
+        pointer;
+}
+
+
+/* =========================================================
+   VALOR DEL SLIDER
+========================================================= */
+
+.slider-value {
+
+    text-align:
+        center;
+
+    margin-top:
+        9px;
+
+    color:
+        var(--cyan);
+
+    font-weight:
+        900;
+
+    font-size:
+        .88rem;
+
+    text-shadow:
+        0 0 12px
+        rgba(34, 211, 238, .4);
+}
+
+
+/* =========================================================
+   TAGS
+========================================================= */
+
+.tags-container {
+
+    display:
+        flex;
+
+    flex-wrap:
+        wrap;
+
+    gap:
+        10px;
+}
+
+
+/* =========================================================
+   BOTONES TAG
+========================================================= */
+
+.tag-btn {
+
+    position:
+        relative;
+
+    padding:
+        10px 15px;
+
+    border-radius:
+        10px;
+
+    border:
+        1px solid
+        rgba(139, 92, 246, .30);
+
+    color:
+        #b9c3d8;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(20, 29, 52, .95),
+            rgba(10, 16, 32, .95)
+        );
+
+    font-family:
+        inherit;
+
+    font-size:
+        .82rem;
+
+    font-weight:
+        750;
+
+    cursor:
+        pointer;
+
+    box-shadow:
+        inset 0 1px 0
+        rgba(255,255,255,.04),
+
+        0 5px 15px
+        rgba(0,0,0,.2);
+
+    transition:
+        all .25s ease;
+
+    overflow:
+        hidden;
+}
+
+
+/* brillo */
+
+.tag-btn::before {
+
+    content: "";
+
+    position:
+        absolute;
+
+    top:
+        0;
+
+    left:
+        -100%;
+
+    width:
+        70%;
+
+    height:
+        100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255,255,255,.12),
+            transparent
+        );
+
+    transform:
+        skewX(-20deg);
+
+    transition:
+        left .5s ease;
+}
+
+
+.tag-btn:hover::before {
+
+    left:
+        130%;
+}
+
+
+.tag-btn:hover {
+
+    color:
+        white;
+
+    border-color:
+        var(--cyan);
+
+    transform:
+        translateY(-3px);
+
+    box-shadow:
+
+        0 8px 20px
+        rgba(0,0,0,.35),
+
+        0 0 15px
+        rgba(34,211,238,.10);
+}
+
+
+/* =========================================================
+   TAG SELECCIONADO
+========================================================= */
+
+.tag-btn.active {
+
+    color:
+        white;
+
+    border-color:
+        var(--cyan);
+
+    background:
+
+        linear-gradient(
+            135deg,
+            rgba(139,92,246,.35),
+            rgba(34,211,238,.16)
+        );
+
+    box-shadow:
+
+        0 0 15px
+        rgba(34,211,238,.15),
+
+        inset 0 0 15px
+        rgba(139,92,246,.08);
+
+    transform:
+        translateY(-2px);
+}
+
+
+/* =========================================================
+   EXCLUSIONES
+========================================================= */
+
+.tag-exclude:hover {
+
+    border-color:
+        var(--rojo);
+
+    box-shadow:
+        0 0 15px
+        rgba(251,113,133,.12);
+}
+
+
+.tag-exclude.active {
+
+    border-color:
+        var(--rojo);
+
+    color:
+        #fecdd3;
+
+    background:
+        rgba(251,113,133,.12);
+
+    box-shadow:
+        0 0 18px
+        rgba(251,113,133,.12);
+}
+
+
+/* =========================================================
+   BOTON PRINCIPAL
+========================================================= */
+
+.btn-primary {
+
+    position:
+        relative;
+
+    width:
+        100%;
+
+    min-height:
+        54px;
+
+    margin-top:
+        5px;
+
+    padding:
+        15px 25px;
+
+    border:
+        none;
+
+    border-radius:
+        13px;
+
+    color:
+        white;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            #7138e8,
+            #8b5cf6,
+            #2563eb
+        );
+
+    font-family:
+        inherit;
+
+    font-size:
+        1rem;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        .3px;
+
+    cursor:
+        pointer;
+
+    overflow:
+        hidden;
+
+    box-shadow:
+
+        0 10px 30px
+        rgba(99, 75, 220, .30),
+
+        inset 0 1px 0
+        rgba(255,255,255,.20);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+
+/* línea de brillo */
+
+.btn-primary::before {
+
+    content: "";
+
+    position:
+        absolute;
+
+    top:
+        0;
+
+    left:
+        -100%;
+
+    width:
+        60%;
+
+    height:
+        100%;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255,255,255,.30),
+            transparent
+        );
+
+    transform:
+        skewX(-20deg);
+
+    transition:
+        left .6s ease;
+}
+
+
+.btn-primary:hover::before {
+
+    left:
+        140%;
+}
+
+
+.btn-primary:hover {
+
+    transform:
+        translateY(-4px);
+
+    box-shadow:
+
+        0 18px 40px
+        rgba(99,75,220,.40),
+
+        0 0 25px
+        rgba(34,211,238,.10);
+}
+
+
+.btn-primary:active {
+
+    transform:
+        translateY(-1px);
+}
+
+
+/* =========================================================
+   LINK VOLVER
+========================================================= */
+
+.back-link {
+
+    display:
+        block;
+
+    width:
+        fit-content;
+
+    margin:
+        18px auto 0;
+
+    color:
+        #71809a;
+
+    text-decoration:
+        none;
+
+    font-size:
+        .8rem;
+
+    transition:
+        color .25s ease,
+        transform .25s ease;
+}
+
+
+.back-link:hover {
+
+    color:
+        var(--cyan);
+
+    transform:
+        translateX(-4px);
+}
+
+
+/* =========================================================
+   ANIMACION SUAVE
+========================================================= */
+
+@keyframes pulseGlow {
+
+    0% {
+
+        opacity:
+            .65;
+    }
+
+    50% {
+
+        opacity:
+            1;
+    }
+
+    100% {
+
+        opacity:
+            .65;
+    }
+}
+
+
+.step-indicator {
+
+    animation:
+        pulseGlow 3s infinite ease-in-out;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .container {
+
+        width:
+            94%;
+
+        padding:
+            25px 0 50px;
+    }
+
+
+    .header {
+
+        padding:
+            35px 20px;
+
+        border-radius:
+            20px;
+    }
+
+
+    .header h1 {
+
+        font-size:
+            2.4rem;
+    }
+
+
+    .header p {
+
+        font-size:
+            .9rem;
+    }
+
+
+    .dna-fieldset {
+
+        padding:
+            28px 18px 20px;
+    }
+
+
+    .slider-container {
+
+        grid-template-columns:
+            55px 1fr 55px;
+
+        gap:
+            8px;
+    }
+
+
+    .slider-container span {
+
+        font-size:
+            .65rem;
+    }
+
+
+    .tag-btn {
+
+        font-size:
+            .75rem;
+
+        padding:
+            9px 11px;
+    }
+}
+
+
+/* =========================================================
+   REDUCIR ANIMACIONES
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation:
+            none !important;
+
+        transition:
+            none !important;
+    }
+}
+/* =========================================================
+   GAMEMIND
+   AMBIENTE GAMING / TERROR
+========================================================= */
+
+
+/* =========================================================
+   FONDO PRINCIPAL
+========================================================= */
+
+body {
+
+    background:
+
+        radial-gradient(
+            ellipse at center,
+            rgba(42, 15, 70, 0.35),
+            transparent 45%
+        ),
+
+        radial-gradient(
+            ellipse at 20% 30%,
+            rgba(100, 0, 30, 0.30),
+            transparent 35%
+        ),
+
+        radial-gradient(
+            ellipse at 80% 70%,
+            rgba(30, 0, 80, 0.35),
+            transparent 35%
+        ),
+
+        linear-gradient(
+            135deg,
+            #020308,
+            #070611,
+            #09030d,
+            #03040a
+        );
+
+    background-attachment: fixed;
+}
+
+
+/* =========================================================
+   CAPA GAMING
+========================================================= */
+
+.gaming-background {
+
+    position: fixed;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+    z-index: -1;
+}
+
+
+/* =========================================================
+   NIEBLA
+========================================================= */
+
+.fog {
+
+    position: absolute;
+
+    width: 650px;
+
+    height: 350px;
+
+    border-radius: 50%;
+
+    filter: blur(70px);
+
+    opacity: .18;
+
+    animation:
+        fogMove 12s ease-in-out infinite alternate;
+}
+
+
+/* niebla morada */
+
+.fog-1 {
+
+    left: -250px;
+
+    top: 15%;
+
+    background:
+        radial-gradient(
+            ellipse,
+            #7c3aed,
+            transparent 70%
+        );
+}
+
+
+/* niebla roja */
+
+.fog-2 {
+
+    right: -250px;
+
+    bottom: 10%;
+
+    background:
+        radial-gradient(
+            ellipse,
+            #be123c,
+            transparent 70%
+        );
+
+    animation-delay:
+        -5s;
+}
+
+
+@keyframes fogMove {
+
+    0% {
+
+        transform:
+            translate(
+                -30px,
+                -20px
+            )
+            scale(1);
+    }
+
+    50% {
+
+        transform:
+            translate(
+                80px,
+                30px
+            )
+            scale(1.15);
+    }
+
+    100% {
+
+        transform:
+            translate(
+                -20px,
+                60px
+            )
+            scale(.95);
+    }
+}
+
+
+/* =========================================================
+   LUCES ROJAS
+========================================================= */
+
+.red-light {
+
+    position: absolute;
+
+    width: 350px;
+
+    height: 350px;
+
+    border-radius: 50%;
+
+    filter:
+        blur(80px);
+
+    opacity: .10;
+
+    animation:
+        lightPulse 5s ease-in-out infinite;
+}
+
+
+.light-1 {
+
+    top: -100px;
+
+    left: 5%;
+
+    background:
+        #ff003c;
+}
+
+
+.light-2 {
+
+    right: 0;
+
+    bottom: -100px;
+
+    background:
+        #7c3aed;
+
+    animation-delay:
+        -2s;
+}
+
+
+@keyframes lightPulse {
+
+    0%,
+    100% {
+
+        opacity:
+            .06;
+
+        transform:
+            scale(.9);
+    }
+
+    50% {
+
+        opacity:
+            .20;
+
+        transform:
+            scale(1.2);
+    }
+}
+
+
+/* =========================================================
+   PARTÍCULAS
+========================================================= */
+
+.particle {
+
+    position: absolute;
+
+    color:
+        var(--cyan);
+
+    font-size:
+        14px;
+
+    opacity:
+        .5;
+
+    text-shadow:
+        0 0 12px
+        var(--cyan);
+
+    animation:
+        particleFloat 7s ease-in-out infinite;
+}
+
+
+.particle-1 {
+
+    top: 18%;
+
+    left: 8%;
+}
+
+
+.particle-2 {
+
+    top: 70%;
+
+    left: 15%;
+
+    animation-delay:
+        -3s;
+}
+
+
+.particle-3 {
+
+    top: 25%;
+
+    right: 12%;
+
+    color:
+        #fb7185;
+
+    text-shadow:
+        0 0 12px
+        #fb7185;
+
+    animation-delay:
+        -2s;
+}
+
+
+.particle-4 {
+
+    bottom: 20%;
+
+    right: 8%;
+
+    animation-delay:
+        -5s;
+}
+
+
+@keyframes particleFloat {
+
+    0% {
+
+        transform:
+            translateY(0)
+            scale(.8);
+
+        opacity:
+            .2;
+    }
+
+    50% {
+
+        transform:
+            translateY(-35px)
+            scale(1.3);
+
+        opacity:
+            .8;
+    }
+
+    100% {
+
+        transform:
+            translateY(0)
+            scale(.8);
+
+        opacity:
+            .2;
+    }
+}
+
+
+/* =========================================================
+   SIMBOLOS DE TERROR
+========================================================= */
+
+.horror-symbol {
+
+    position:
+        absolute;
+
+    font-size:
+        90px;
+
+    opacity:
+        .025;
+
+    color:
+        #ff1744;
+
+    filter:
+        blur(1px);
+
+    animation:
+        horrorFloat 10s ease-in-out infinite;
+}
+
+
+.symbol-1 {
+
+    left:
+        -15px;
+
+    top:
+        35%;
+}
+
+
+.symbol-2 {
+
+    right:
+        -10px;
+
+    top:
+        55%;
+
+    color:
+        #8b5cf6;
+
+    animation-delay:
+        -4s;
+}
+
+
+@keyframes horrorFloat {
+
+    0%,
+    100% {
+
+        transform:
+            translateY(0)
+            rotate(-5deg);
+    }
+
+    50% {
+
+        transform:
+            translateY(-25px)
+            rotate(5deg);
+    }
+}
+
+
+/* =========================================================
+   CONTENEDOR CENTRAL
+========================================================= */
+
+.container {
+
+    position:
+        relative;
+
+    z-index:
+        2;
+}
+
+
+/* =========================================================
+   HEADER MÁS GAMING
+========================================================= */
+
+.header {
+
+    backdrop-filter:
+        blur(12px);
+
+    -webkit-backdrop-filter:
+        blur(12px);
+
+    box-shadow:
+
+        0 30px 80px
+        rgba(0,0,0,.65),
+
+        0 0 40px
+        rgba(139,92,246,.08),
+
+        inset 0 0 30px
+        rgba(139,92,246,.03);
+}
+
+
+/* =========================================================
+   FIELDSETS COMO PANELES DE VIDEOJUEGO
+========================================================= */
+
+.dna-fieldset {
+
+    backdrop-filter:
+        blur(14px);
+
+    -webkit-backdrop-filter:
+        blur(14px);
+
+    transform:
+        perspective(1000px);
+
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+
+.dna-fieldset:hover {
+
+    transform:
+        perspective(1000px)
+        translateY(-4px)
+        rotateX(1deg);
+
+    box-shadow:
+
+        0 30px 70px
+        rgba(0,0,0,.55),
+
+        0 0 35px
+        rgba(139,92,246,.12);
+}
+
+
+/* =========================================================
+   EFECTO DE ESCANEO
+========================================================= */
+
+.dna-fieldset {
+
+    overflow:
+        hidden;
+}
+
+
+.dna-fieldset::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+
+    top: -100%;
+
+    width: 100%;
+
+    height: 80px;
+
+    background:
+
+        linear-gradient(
+            to bottom,
+            transparent,
+            rgba(34,211,238,.05),
+            transparent
+        );
+
+    animation:
+        scan 7s linear infinite;
+
+    pointer-events:
+        none;
+}
+
+
+@keyframes scan {
+
+    0% {
+
+        top:
+            -100px;
+    }
+
+    100% {
+
+        top:
+            120%;
+    }
+}
+
+
+/* =========================================================
+   TAGS MÁS INTERACTIVOS
+========================================================= */
+
+.tag-btn {
+
+    transform:
+        translateZ(0);
+
+    transition:
+        all .25s
+        cubic-bezier(.2,.8,.2,1);
+}
+
+
+.tag-btn:hover {
+
+    transform:
+        translateY(-6px)
+        scale(1.04);
+
+    color:
+        white;
+
+    border-color:
+        var(--cyan);
+
+    background:
+
+        linear-gradient(
+            135deg,
+            rgba(139,92,246,.28),
+            rgba(34,211,238,.12)
+        );
+
+    box-shadow:
+
+        0 10px 25px
+        rgba(0,0,0,.45),
+
+        0 0 25px
+        rgba(34,211,238,.15);
+}
+
+
+/* =========================================================
+   TAG ACTIVO
+========================================================= */
+
+.tag-btn.active {
+
+    transform:
+        translateY(-4px)
+        scale(1.03);
+
+    background:
+
+        linear-gradient(
+            135deg,
+            rgba(139,92,246,.55),
+            rgba(34,211,238,.25)
+        );
+
+    border-color:
+        var(--cyan);
+
+    box-shadow:
+
+        0 0 20px
+        rgba(34,211,238,.25),
+
+        inset 0 0 20px
+        rgba(139,92,246,.12);
+}
+
+
+/* =========================================================
+   BOTÓN PRINCIPAL GAMING
+========================================================= */
+
+.btn-primary {
+
+    min-height:
+        62px;
+
+    font-size:
+        1.05rem;
+
+    letter-spacing:
+        1px;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            #5b21b6,
+            #7c3aed,
+            #2563eb,
+            #06b6d4
+        );
+
+    background-size:
+        300% 100%;
+
+    animation:
+        buttonEnergy 5s linear infinite;
+
+    box-shadow:
+
+        0 15px 35px
+        rgba(124,58,237,.30),
+
+        0 0 30px
+        rgba(34,211,238,.10);
+}
+
+
+@keyframes buttonEnergy {
+
+    0% {
+
+        background-position:
+            0% 50%;
+    }
+
+    50% {
+
+        background-position:
+            100% 50%;
+    }
+
+    100% {
+
+        background-position:
+            0% 50%;
+    }
+}
+
+
+/* =========================================================
+   SLIDER GAMING
+========================================================= */
+
+.slider-container input[type="range"] {
+
+    height:
+        7px;
+
+    box-shadow:
+
+        0 0 10px
+        rgba(139,92,246,.25),
+
+        0 0 20px
+        rgba(34,211,238,.12);
+}
+
+
+/* =========================================================
+   TEXTO CYAN
+========================================================= */
+
+.slider-value {
+
+    animation:
+        valueGlow 3s ease-in-out infinite;
+}
+
+
+@keyframes valueGlow {
+
+    0%,
+    100% {
+
+        text-shadow:
+            0 0 5px
+            rgba(34,211,238,.3);
+    }
+
+    50% {
+
+        text-shadow:
+
+            0 0 10px
+            rgba(34,211,238,.7),
+
+            0 0 20px
+            rgba(34,211,238,.3);
+    }
+}
+
+
+/* =========================================================
+   EFECTO DE VIÑETA
+========================================================= */
+
+body {
+
+    box-shadow:
+        inset 0 0 180px
+        rgba(0,0,0,.85);
+}
+
+
+/* =========================================================
+   LÍNEAS DECORATIVAS LATERALES
+========================================================= */
+
+.container::before {
+
+    content:
+        "";
+
+    position:
+        fixed;
+
+    left:
+        18px;
+
+    top:
+        20%;
+
+    width:
+        2px;
+
+    height:
+        60%;
+
+    background:
+
+        linear-gradient(
+            transparent,
+            rgba(139,92,246,.5),
+            rgba(34,211,238,.4),
+            transparent
+        );
+
+    box-shadow:
+        0 0 12px
+        rgba(139,92,246,.4);
+
+    opacity:
+        .5;
+
+    pointer-events:
+        none;
+}
+
+
+.container::after {
+
+    content:
+        "";
+
+    position:
+        fixed;
+
+    right:
+        18px;
+
+    top:
+        20%;
+
+    width:
+        2px;
+
+    height:
+        60%;
+
+    background:
+
+        linear-gradient(
+            transparent,
+            rgba(34,211,238,.5),
+            rgba(139,92,246,.4),
+            transparent
+        );
+
+    box-shadow:
+        0 0 12px
+        rgba(34,211,238,.4);
+
+    opacity:
+        .5;
+
+    pointer-events:
+        none;
+}
+
+
+/* =========================================================
+   MODO MÓVIL
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .container::before,
+    .container::after {
+
+        display:
+            none;
+    }
+
+    .horror-symbol {
+
+        font-size:
+            50px;
+    }
+
+    .fog {
+
+        width:
+            400px;
+
+        height:
+            250px;
+    }
+}
+/* =========================================================
+   FONDO GAMING DE TERROR
+========================================================= */
+
+body {
+
+    min-height: 100vh;
+
+    position: relative;
+
+    overflow-x: hidden;
+
+    background: #020307;
+}
+
+
+/* =========================================================
+   CAPA DEL FONDO
+========================================================= */
+
+.gaming-background {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100vh;
+
+    overflow: hidden;
+
+    z-index: 0;
+
+    pointer-events: none;
+
+}
+
+
+/* =========================================================
+   IMAGEN DE TERROR
+========================================================= */
+
+.gaming-background::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+
+        linear-gradient(
+            rgba(0, 0, 0, 0.25),
+            rgba(0, 0, 0, 0.35)
+        ),
+
+        url("../assets/img/fondos/fondo_terror1.gif");
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    transform: scale(1.03);
+
+}
+
+/* =========================================================
+   OSCURECER LOS BORDES
+========================================================= */
+
+.gaming-background::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+
+        radial-gradient(
+            ellipse at center,
+            transparent 25%,
+            rgba(0,0,0,0.25) 55%,
+            rgba(0,0,0,0.90) 100%
+        );
+
+}
+
+
+/* =========================================================
+   NIEBLA
+========================================================= */
+
+.fog {
+
+    position: absolute;
+
+    width: 750px;
+
+    height: 350px;
+
+    border-radius: 50%;
+
+    filter: blur(65px);
+
+    opacity: 0.20;
+
+    z-index: 2;
+
+}
+
+
+/* =========================================================
+   NIEBLA IZQUIERDA
+========================================================= */
+
+.fog-1 {
+
+    left: -250px;
+
+    bottom: 5%;
+
+    background:
+
+        radial-gradient(
+            ellipse,
+            rgba(210, 210, 220, 0.45),
+            rgba(100, 100, 120, 0.18),
+            transparent 70%
+        );
+
+    animation:
+        fog-left 14s ease-in-out infinite alternate;
+
+}
+
+
+/* =========================================================
+   NIEBLA DERECHA
+========================================================= */
+
+.fog-2 {
+
+    right: -300px;
+
+    top: 20%;
+
+    background:
+
+        radial-gradient(
+            ellipse,
+            rgba(180, 180, 195, 0.40),
+            rgba(80, 80, 100, 0.15),
+            transparent 70%
+        );
+
+    animation:
+        fog-right 17s ease-in-out infinite alternate;
+
+}
+
+
+/* =========================================================
+   MOVIMIENTO NIEBLA IZQUIERDA
+========================================================= */
+
+@keyframes fog-left {
+
+    0% {
+
+        transform:
+            translateX(-80px)
+            translateY(20px)
+            scale(1);
+
+        opacity: 0.10;
+    }
+
+    50% {
+
+        transform:
+            translateX(150px)
+            translateY(-40px)
+            scale(1.15);
+
+        opacity: 0.25;
+    }
+
+    100% {
+
+        transform:
+            translateX(280px)
+            translateY(30px)
+            scale(1.30);
+
+        opacity: 0.15;
+    }
+
+}
+
+
+/* =========================================================
+   MOVIMIENTO NIEBLA DERECHA
+========================================================= */
+
+@keyframes fog-right {
+
+    0% {
+
+        transform:
+            translateX(100px)
+            translateY(30px)
+            scale(1);
+
+        opacity: 0.10;
+    }
+
+    50% {
+
+        transform:
+            translateX(-120px)
+            translateY(-30px)
+            scale(1.20);
+
+        opacity: 0.24;
+    }
+
+    100% {
+
+        transform:
+            translateX(-250px)
+            translateY(50px)
+            scale(1.35);
+
+        opacity: 0.12;
+    }
+
+}
+
+
+/* =========================================================
+   CONTENIDO POR ENCIMA DEL FONDO
+========================================================= */
+
+.container {
+
+    position: relative;
+
+    z-index: 5;
+
+}
+
+
+/* =========================================================
+   HACER LAS TARJETAS SEMITRANSPARENTES
+========================================================= */
+
+.dna-fieldset {
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(8, 11, 25, 0.90),
+            rgba(12, 10, 28, 0.82)
+        );
+
+    backdrop-filter:
+        blur(12px);
+
+    -webkit-backdrop-filter:
+        blur(12px);
+
+}
+
+
+/* =========================================================
+   HEADER TRANSPARENTE
+========================================================= */
+
+.header {
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(8, 11, 25, 0.88),
+            rgba(14, 10, 30, 0.78)
+        );
+
+    backdrop-filter:
+        blur(12px);
+
+    -webkit-backdrop-filter:
+        blur(12px);
+
+}

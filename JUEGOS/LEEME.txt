@@ -1,0 +1,21 @@
+PAQUETE DE JUEGOS
+
+Este directorio contiene GameMind, Metal Slug Mini, Guardianes de la Corona,
+los recursos gráficos y los archivos del servidor opcional de Metal Slug.
+
+PARA JUGAR
+1. Extrae el ZIP completo en una carpeta.
+2. Abre una terminal dentro de esta carpeta JUEGOS.
+3. Ejecuta: py -m http.server 8000
+   Si ese comando no existe, prueba: python -m http.server 8000
+4. Abre http://localhost:8000/ en el navegador.
+5. Para detener el servidor, vuelve a la terminal y pulsa Ctrl+C.
+
+No abras juego/index.html directamente con file://: GameMind necesita el
+servidor local para cargar sus datos, módulos y recursos.
+
+MULTIJUGADOR ONLINE DE METAL SLUG
+El juego individual funciona localmente. El modo online requiere el servidor
+WebSocket descrito en ONLINE.md; usa package.json y server.js.
+
+Para compartir el ZIP no hace falta incluir la carpeta oculta .git.

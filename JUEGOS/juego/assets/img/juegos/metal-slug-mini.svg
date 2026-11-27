@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">Metal Slug Mini</title>
+  <desc id="description">Un soldado de arcade frente a ruinas al atardecer.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#172638"/>
+      <stop offset=".58" stop-color="#a34e32"/>
+      <stop offset="1" stop-color="#e89b43"/>
+    </linearGradient>
+    <linearGradient id="ground" x2="0" y2="1">
+      <stop stop-color="#5a4031"/>
+      <stop offset="1" stop-color="#171a20"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="890" cy="210" r="115" fill="#ffc76c" opacity=".8"/>
+  <path d="M0 390 120 330l70 42 100-110 100 108 90-48 94 76 90-120 95 92 100-70 90 81 120-58 121 75v277H0Z" fill="#252b32"/>
+  <path d="m0 470 126-56 87 27 94-91 92 67 86-36 104 73 97-91 108 64 99-35 91 56 216-68v295H0Z" fill="url(#ground)"/>
+  <path d="M0 555h1200v120H0Z" fill="#11161b"/>
+  <path d="M84 421h84v134H84zm105-35h70v169h-70zm653 19h96v150h-96zm117-50h72v200h-72z" fill="#171c22"/>
+  <g transform="translate(420 310)">
+    <path d="M56 77h102v108H56z" fill="#314b46"/>
+    <path d="M72 21h82v73H72z" fill="#d5aa72"/>
+    <path d="M67 18h91v25H67zM85 91h67v22H85z" fill="#26353a"/>
+    <path d="M76 45h75v23H76z" fill="#202c31"/>
+    <path d="M90 50h14v10H90zm40 0h14v10h-14z" fill="#f3cf86"/>
+    <path d="M50 95h114v72H50z" fill="#48574a"/>
+    <path d="M61 159h42v92H61zm65 0h43v92h-43z" fill="#343a3a"/>
+    <path d="M39 109 10 151l20 14 42-42zm121 4 57 17-8 22-62-8z" fill="#c18d54"/>
+    <path d="M188 126h112v17H188z" fill="#303941"/>
+    <path d="M289 128h28v13h-28z" fill="#d1d6d3"/>
+    <path d="M71 244h44v18H71zm57 0h49v18h-49z" fill="#1d252a"/>
+    <path d="M38 113h-24v58h24zm137 3 26-10 14 25-31 13z" fill="#59675a"/>
+  </g>
+  <path d="M0 0h1200v675H0z" fill="url(#grid)"/>
+  <path d="M0 0h1200v14H0zM0 661h1200v14H0z" fill="#f0b344"/>
+  <text x="54" y="92" fill="#f7c44d" font-family="monospace" font-size="54" font-weight="900" letter-spacing="3">METAL SLUG MINI</text>
+  <text x="58" y="132" fill="#f1e6d1" font-family="monospace" font-size="20" letter-spacing="5">RUN · GUN · COOPERATIVO</text>
+</svg>

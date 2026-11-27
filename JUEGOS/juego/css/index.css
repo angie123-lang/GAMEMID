@@ -1,0 +1,2412 @@
+/* =========================================================
+   GAMEMIND
+   ESTILO DARK CINEMATIC GAMING
+   ========================================================= */
+
+
+/* =========================================================
+   VARIABLES
+   ========================================================= */
+
+:root {
+
+    --bg-main: #05070d;
+
+    --bg-secondary: #080b13;
+
+    --bg-card: rgba(12, 17, 29, 0.88);
+
+    --text-main: #ffffff;
+
+    --text-secondary: #aeb8ca;
+
+    --blue: #00c8ff;
+
+    --purple: #8b35ff;
+
+    --pink: #d946ef;
+
+    --cyan: #00e5ff;
+
+    --border: rgba(87, 150, 255, 0.22);
+
+}
+
+
+/* =========================================================
+   RESET
+   ========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+html {
+    scroll-behavior: smooth;
+}
+
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background:
+        #05070d;
+
+    color: var(--text-main);
+
+    min-height: 100vh;
+
+    overflow-x: hidden;
+
+}
+
+
+/* =========================================================
+   FONDO GENERAL
+   ========================================================= */
+
+.background-effects {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: -10;
+
+    pointer-events: none;
+
+    background:
+
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(81, 38, 170, 0.15),
+            transparent 35%
+        ),
+
+        radial-gradient(
+            circle at 85% 25%,
+            rgba(0, 154, 255, 0.12),
+            transparent 35%
+        ),
+
+        linear-gradient(
+            180deg,
+            #03050a 0%,
+            #050811 50%,
+            #03050a 100%
+        );
+
+}
+
+
+/* =========================================================
+   EFECTO DE LUZ
+   ========================================================= */
+
+.background-effects::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 600px;
+
+    height: 600px;
+
+    top: 5%;
+
+    left: -250px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(98, 44, 255, 0.14),
+            transparent 70%
+        );
+
+    filter: blur(40px);
+
+}
+
+
+.background-effects::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 600px;
+
+    height: 600px;
+
+    right: -250px;
+
+    top: 30%;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(0, 200, 255, 0.10),
+            transparent 70%
+        );
+
+    filter: blur(40px);
+
+}
+
+
+/* =========================================================
+   BARRA SUPERIOR
+   ========================================================= */
+
+.topbar {
+
+    position: relative;
+
+    z-index: 20;
+
+    height: 70px;
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 6%;
+
+    background:
+        rgba(3, 6, 12, 0.78);
+
+    border-bottom:
+        1px solid rgba(90, 150, 255, 0.15);
+
+    backdrop-filter:
+        blur(15px);
+
+}
+
+
+/* LOGO */
+
+.logo {
+
+    font-size: 1.55rem;
+
+    font-weight: 900;
+
+    letter-spacing: 1px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
+
+.logo span {
+
+    background:
+        linear-gradient(
+            90deg,
+            #ffffff,
+            #5fdcff,
+            #9c55ff
+        );
+
+    -webkit-background-clip: text;
+
+    background-clip: text;
+
+    color: transparent;
+
+}
+
+
+/* MENSAJE SUPERIOR */
+
+.top-message {
+
+    font-size: 0.72rem;
+
+    font-weight: 700;
+
+    letter-spacing: 2px;
+
+    color: #8ea5c8;
+
+}
+
+
+/* =========================================================
+   CONTENEDOR
+   ========================================================= */
+
+.main-container {
+
+    width: 100%;
+
+    position: relative;
+
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.hero {
+
+    position: relative;
+
+    min-height: 560px;
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    overflow: hidden;
+
+    padding:
+        80px 7%;
+
+    background-image:
+
+        linear-gradient(
+            90deg,
+            rgba(3, 6, 12, 0.98) 0%,
+            rgba(3, 6, 12, 0.88) 28%,
+            rgba(3, 6, 12, 0.45) 58%,
+            rgba(3, 6, 12, 0.82) 100%
+        ),
+
+        linear-gradient(
+            180deg,
+            rgba(2, 5, 10, 0.25),
+            rgba(2, 5, 10, 0.82)
+        ),
+
+        url("../assets/img/fondos/fondo-gamemind.webp");
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+}
+
+
+/* OSCURECER PARTE INFERIOR */
+
+.hero::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+
+    bottom: 0;
+
+    width: 100%;
+
+    height: 160px;
+
+    background:
+        linear-gradient(
+            transparent,
+            #05070d
+        );
+
+    pointer-events: none;
+
+}
+
+
+/* LÍNEA DE LUZ */
+
+.hero::before {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+
+    bottom: 0;
+
+    width: 100%;
+
+    height: 2px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(0, 174, 255, 0.5),
+            rgba(139, 53, 255, 0.7),
+            transparent
+        );
+
+    box-shadow:
+        0 0 20px rgba(0, 180, 255, 0.35);
+
+}
+
+
+/* =========================================================
+   CONTENIDO HERO
+   ========================================================= */
+
+.hero-content {
+
+    position: relative;
+
+    z-index: 5;
+
+    width: 55%;
+
+    max-width: 720px;
+
+}
+
+
+/* =========================================================
+   BADGE
+   ========================================================= */
+
+.hero-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding:
+        9px 18px;
+
+    margin-bottom: 22px;
+
+    border:
+        1px solid rgba(143, 76, 255, 0.8);
+
+    border-radius: 30px;
+
+    background:
+        rgba(55, 20, 100, 0.25);
+
+    color:
+        #a78bfa;
+
+    font-size: 0.78rem;
+
+    font-weight: 800;
+
+    letter-spacing: 1.3px;
+
+    box-shadow:
+        0 0 20px rgba(139, 53, 255, 0.16);
+
+}
+
+
+/* =========================================================
+   TÍTULO HERO
+   ========================================================= */
+
+.hero h1 {
+
+    font-size:
+        clamp(3rem, 5vw, 5.2rem);
+
+    line-height: 0.98;
+
+    font-weight: 900;
+
+    letter-spacing: -2px;
+
+    margin-bottom: 25px;
+
+    text-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.7);
+
+}
+
+
+.hero h1 span {
+
+    display: block;
+
+    background:
+        linear-gradient(
+            90deg,
+            #8d31ff,
+            #3e8cff,
+            #00d9ff
+        );
+
+    -webkit-background-clip: text;
+
+    background-clip: text;
+
+    color: transparent;
+
+    text-shadow: none;
+
+}
+
+
+/* =========================================================
+   TEXTO HERO
+   ========================================================= */
+
+.hero p {
+
+    max-width: 650px;
+
+    color:
+        #c1cad9;
+
+    font-size:
+        1.05rem;
+
+    line-height:
+        1.8;
+
+    margin-bottom: 30px;
+
+}
+
+
+.hero p strong {
+
+    color:
+        #00caff;
+
+}
+
+
+/* =========================================================
+   BOTÓN HERO
+   ========================================================= */
+
+.hero-buttons {
+
+    display: flex;
+
+    align-items: center;
+
+}
+
+
+.btn-start {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 18px;
+
+    min-width: 310px;
+
+    padding:
+        17px 28px;
+
+    border-radius:
+        12px;
+
+    text-decoration: none;
+
+    color: white;
+
+    font-weight: 900;
+
+    font-size: 0.9rem;
+
+    letter-spacing: 0.5px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #6824e8,
+            #7441ff,
+            #00bfff
+        );
+
+    box-shadow:
+        0 10px 30px rgba(89, 45, 255, 0.35),
+        0 0 25px rgba(0, 191, 255, 0.18);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+
+}
+
+
+.btn-start span {
+
+    font-size: 1.4rem;
+
+    transition:
+        transform 0.3s ease;
+
+}
+
+
+.btn-start:hover {
+
+    transform:
+        translateY(-4px);
+
+    box-shadow:
+        0 15px 40px rgba(89, 45, 255, 0.5),
+        0 0 35px rgba(0, 191, 255, 0.28);
+
+}
+
+
+.btn-start:hover span {
+
+    transform:
+        translateX(5px);
+
+}
+
+
+/* =========================================================
+   ESCENA DEL PERSONAJE
+   ========================================================= */
+
+.hero-controller {
+
+    position: absolute;
+
+    right: 3%;
+
+    bottom: 0;
+
+    width: 48%;
+
+    height: 100%;
+
+    z-index: 3;
+
+    pointer-events: none;
+
+}
+
+
+.gamer-scene {
+
+    position: absolute;
+
+    inset: 0;
+
+}
+
+
+/* PERSONAJE */
+
+.gamer-character {
+
+    position: absolute;
+
+    right: 12%;
+
+    bottom: 90px;
+
+    font-size:
+        clamp(8rem, 15vw, 15rem);
+
+    filter:
+        drop-shadow(
+            0 0 30px rgba(0, 120, 255, 0.35)
+        );
+
+    opacity:
+        0.95;
+
+}
+
+
+/* CONTROL */
+
+.controller {
+
+    position: absolute;
+
+    right: 36%;
+
+    bottom: 80px;
+
+    font-size:
+        clamp(3rem, 6vw, 6rem);
+
+    transform:
+        rotate(-8deg);
+
+    filter:
+        drop-shadow(
+            0 0 15px rgba(0, 191, 255, 0.6)
+        );
+
+}
+
+
+/* =========================================================
+   ELEMENTOS FLOTANTES
+   ========================================================= */
+
+.floating-item {
+
+    position: absolute;
+
+    font-size: 2rem;
+
+    opacity: 0.8;
+
+    animation:
+        floating 4s ease-in-out infinite;
+
+}
+
+
+.item-1 {
+
+    top: 22%;
+
+    right: 40%;
+
+}
+
+
+.item-2 {
+
+    top: 30%;
+
+    right: 15%;
+
+    animation-delay:
+        1s;
+
+}
+
+
+.item-3 {
+
+    top: 48%;
+
+    right: 45%;
+
+    animation-delay:
+        2s;
+
+}
+
+
+@keyframes floating {
+
+    0%,
+    100% {
+
+        transform:
+            translateY(0);
+
+    }
+
+    50% {
+
+        transform:
+            translateY(-15px);
+
+    }
+
+}
+
+
+/* =========================================================
+   MENSAJE DEL PERSONAJE
+   ========================================================= */
+
+.gamer-message {
+
+    position: absolute;
+
+    right: 15%;
+
+    top: 20%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding:
+        14px 18px;
+
+    background:
+        rgba(5, 8, 17, 0.75);
+
+    border:
+        1px solid rgba(0, 204, 255, 0.35);
+
+    border-radius:
+        10px;
+
+    backdrop-filter:
+        blur(10px);
+
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.4);
+
+}
+
+
+.gamer-message span {
+
+    font-size:
+        0.65rem;
+
+    color:
+        #00d9ff;
+
+    letter-spacing:
+        2px;
+
+}
+
+
+.gamer-message strong {
+
+    font-size:
+        0.8rem;
+
+    color:
+        white;
+
+}
+
+
+/* =========================================================
+   SECCIÓN DESTACADOS
+   ========================================================= */
+
+.featured-section {
+
+    position: relative;
+
+    padding:
+        70px 5% 90px;
+
+    background:
+
+        linear-gradient(
+            180deg,
+            rgba(5, 7, 13, 0.94),
+            rgba(5, 7, 13, 0.98)
+        );
+
+}
+
+
+/* Línea decorativa */
+
+.featured-section::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+
+    left: 5%;
+
+    right: 5%;
+
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(0, 195, 255, 0.25),
+            rgba(139, 53, 255, 0.3),
+            transparent
+        );
+
+}
+
+
+/* =========================================================
+   TÍTULO DE SECCIÓN
+   ========================================================= */
+
+.section-title {
+
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: space-between;
+
+    margin-bottom: 35px;
+
+}
+
+
+.section-title > div > span {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    color:
+        #a33cff;
+
+    font-weight:
+        900;
+
+    font-size:
+        0.8rem;
+
+    letter-spacing:
+        2px;
+
+}
+
+
+.section-title h2 {
+
+    font-size:
+        clamp(2rem, 3vw, 3rem);
+
+    font-weight:
+        900;
+
+}
+
+
+.section-title > p {
+
+    color:
+        #7f8ca5;
+
+    font-size:
+        0.85rem;
+
+    padding-bottom:
+        5px;
+
+}
+
+
+/* =========================================================
+   JUEGOS
+   ========================================================= */
+
+.featured-games {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, 1fr);
+
+    gap:
+        18px;
+
+}
+
+
+/* =========================================================
+   TARJETA DE JUEGO
+   ========================================================= */
+
+.featured-card {
+
+    position: relative;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(74, 128, 210, 0.25);
+
+    border-radius:
+        15px;
+
+    background:
+        rgba(9, 13, 23, 0.9);
+
+    box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.35);
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease;
+
+}
+
+
+.featured-card:hover {
+
+    transform:
+        translateY(-8px);
+
+    border-color:
+        rgba(0, 200, 255, 0.5);
+
+}
+
+
+/* =========================================================
+   IMAGEN JUEGO
+   ========================================================= */
+
+.featured-image {
+
+    position: relative;
+
+    height:
+        190px;
+
+    overflow: hidden;
+
+}
+
+
+.featured-image img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    transition:
+        transform 0.5s ease;
+
+}
+
+
+.featured-card:hover
+.featured-image img {
+
+    transform:
+        scale(1.08);
+
+}
+
+
+/* OSCURECER IMAGEN */
+
+.featured-image::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        linear-gradient(
+            transparent 35%,
+            rgba(2, 5, 10, 0.9)
+        );
+
+}
+
+
+/* =========================================================
+   OVERLAY
+   ========================================================= */
+
+.game-overlay {
+
+    position: absolute;
+
+    z-index: 3;
+
+    left: 14px;
+
+    top: 14px;
+
+}
+
+
+.game-overlay span {
+
+    display: inline-block;
+
+    padding:
+        7px 12px;
+
+    border-radius:
+        20px;
+
+    background:
+        rgba(10, 12, 25, 0.75);
+
+    border:
+        1px solid rgba(139, 53, 255, 0.4);
+
+    color:
+        #c18cff;
+
+    font-size:
+        0.65rem;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        1px;
+
+    backdrop-filter:
+        blur(8px);
+
+}
+
+
+/* =========================================================
+   INFORMACIÓN
+   ========================================================= */
+
+.featured-info {
+
+    padding:
+        18px;
+
+}
+
+
+.featured-info h3 {
+
+    font-size:
+        1.1rem;
+
+    margin-bottom:
+        8px;
+
+}
+
+
+.featured-info p {
+
+    color:
+        #8994a9;
+
+    font-size:
+        0.82rem;
+
+    line-height:
+        1.5;
+
+    margin-bottom:
+        15px;
+
+}
+
+
+/* =========================================================
+   TAGS
+   ========================================================= */
+
+.game-tags {
+
+    display:
+        flex;
+
+    flex-wrap:
+        wrap;
+
+    gap:
+        7px;
+
+}
+
+
+.game-tags span {
+
+    padding:
+        5px 8px;
+
+    border-radius:
+        6px;
+
+    background:
+        rgba(255, 255, 255, 0.05);
+
+    color:
+        #8d9ab0;
+
+    font-size:
+        0.65rem;
+
+}
+
+/* =========================================================
+   SECCIÓN SELECCIÓN - ESTILO GAMING
+   ========================================================= */
+
+.selection-section {
+
+    position: relative;
+
+    padding: 110px 6% 100px;
+
+    overflow: hidden;
+
+    background:
+
+        /* Luz morada central */
+        radial-gradient(
+            circle at 50% 15%,
+            rgba(113, 45, 255, 0.18),
+            transparent 38%
+        ),
+
+        /* Luz azul izquierda */
+        radial-gradient(
+            circle at 5% 55%,
+            rgba(0, 183, 255, 0.10),
+            transparent 30%
+        ),
+
+        /* Luz rosada derecha */
+        radial-gradient(
+            circle at 95% 65%,
+            rgba(217, 70, 239, 0.10),
+            transparent 30%
+        ),
+
+        linear-gradient(
+            180deg,
+            #05070d 0%,
+            #070a14 50%,
+            #04060b 100%
+        );
+
+}
+
+
+/* =========================================================
+   DECORACIÓN DE FONDO
+   ========================================================= */
+
+.selection-section::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 500px;
+
+    height: 500px;
+
+    top: -250px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(130, 50, 255, 0.20),
+            transparent 70%
+        );
+
+    filter: blur(50px);
+
+    pointer-events: none;
+
+}
+
+
+.selection-section::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    background-image:
+
+        linear-gradient(
+            rgba(255,255,255,0.015) 1px,
+            transparent 1px
+        ),
+
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,0.015) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        45px 45px;
+
+    mask-image:
+        linear-gradient(
+            to bottom,
+            rgba(0,0,0,0.8),
+            transparent 90%
+        );
+
+}
+
+
+/* =========================================================
+   ENCABEZADO
+   ========================================================= */
+
+.selection-header {
+
+    position: relative;
+
+    z-index: 2;
+
+    text-align: center;
+
+    max-width: 850px;
+
+    margin:
+        0 auto 55px;
+
+}
+
+
+/* PASO 1 */
+
+.selection-header > span {
+
+    position: relative;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding:
+        8px 20px;
+
+    margin-bottom:
+        18px;
+
+    border:
+        1px solid rgba(0, 211, 255, 0.5);
+
+    border-radius:
+        30px;
+
+    background:
+        rgba(0, 174, 255, 0.08);
+
+    color:
+        #00d9ff;
+
+    font-size:
+        0.75rem;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        3px;
+
+    box-shadow:
+        0 0 20px rgba(0, 200, 255, 0.12);
+
+}
+
+
+/* =========================================================
+   TÍTULO
+   ========================================================= */
+
+.selection-header h2 {
+
+    font-size:
+        clamp(2.5rem, 5vw, 4rem);
+
+    line-height:
+        1;
+
+    margin-bottom:
+        20px;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        -1.5px;
+
+    color:
+        #ffffff;
+
+    text-shadow:
+        0 5px 30px rgba(0, 0, 0, 0.8);
+
+}
+
+
+.selection-header h2::after {
+
+    content: "";
+
+    display: block;
+
+    width:
+        100px;
+
+    height:
+        3px;
+
+    margin:
+        18px auto 0;
+
+    border-radius:
+        10px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #713cff,
+            #00d9ff
+        );
+
+    box-shadow:
+        0 0 15px rgba(0, 217, 255, 0.5);
+
+}
+
+
+/* =========================================================
+   DESCRIPCIÓN
+   ========================================================= */
+
+.selection-header p {
+
+    max-width:
+        650px;
+
+    margin:
+        0 auto;
+
+    color:
+        #9aa8bd;
+
+    font-size:
+        1rem;
+
+    line-height:
+        1.8;
+
+}
+
+
+/* =========================================================
+   CONTENEDOR DE TARJETAS
+   ========================================================= */
+
+.genre-grid {
+
+    position:
+        relative;
+
+    z-index:
+        3;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap:
+        20px;
+
+    width:
+        100%;
+
+    max-width:
+        1050px;
+
+    margin:
+        0 auto 45px;
+
+    padding:
+        30px;
+
+    border:
+        1px solid rgba(110, 150, 220, 0.14);
+
+    border-radius:
+        24px;
+
+    background:
+        rgba(5, 9, 18, 0.55);
+
+    backdrop-filter:
+        blur(18px);
+
+    box-shadow:
+
+        0 30px 80px rgba(0,0,0,0.45),
+
+        inset 0 1px 0
+        rgba(255,255,255,0.04);
+
+}
+
+
+/* =========================================================
+   TARJETAS
+   ========================================================= */
+
+.genre-card {
+
+    position:
+        relative;
+
+    width:
+        100%;
+
+    min-height:
+        145px;
+
+    padding:
+        22px 25px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        20px;
+
+    overflow:
+        hidden;
+
+    border:
+        1px solid rgba(255,255,255,0.10);
+
+    border-radius:
+        16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(22,28,45,0.96),
+            rgba(8,12,21,0.96)
+        );
+
+    color:
+        white;
+
+    cursor:
+        pointer;
+
+    text-align:
+        left;
+
+    transition:
+        transform .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease,
+        background .3s ease;
+
+}
+
+
+/* =========================================================
+   LÍNEA SUPERIOR
+   ========================================================= */
+
+.genre-card::before {
+
+    content: "";
+
+    position:
+        absolute;
+
+    top:
+        0;
+
+    left:
+        0;
+
+    width:
+        100%;
+
+    height:
+        4px;
+
+    background:
+        currentColor;
+
+    opacity:
+        .85;
+
+}
+
+
+/* =========================================================
+   BRILLO INTERIOR
+   ========================================================= */
+
+.genre-card::after {
+
+    content: "";
+
+    position:
+        absolute;
+
+    width:
+        180px;
+
+    height:
+        180px;
+
+    right:
+        -90px;
+
+    bottom:
+        -90px;
+
+    border-radius:
+        50%;
+
+    background:
+        currentColor;
+
+    opacity:
+        .07;
+
+    filter:
+        blur(5px);
+
+}
+
+
+/* =========================================================
+   ICONOS
+   ========================================================= */
+
+.genre-icon {
+
+    position:
+        relative;
+
+    z-index:
+        2;
+
+    flex-shrink:
+        0;
+
+    width:
+        75px;
+
+    height:
+        75px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        1px solid currentColor;
+
+    border-radius:
+        15px;
+
+    background:
+        rgba(255,255,255,0.045);
+
+    font-size:
+        2.8rem;
+
+    box-shadow:
+        inset 0 0 20px rgba(255,255,255,0.025);
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        background .3s ease;
+
+}
+
+
+/* =========================================================
+   TEXTO
+   ========================================================= */
+
+.genre-content {
+
+    position:
+        relative;
+
+    z-index:
+        2;
+
+    flex:
+        1;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        7px;
+
+}
+
+
+.genre-content strong {
+
+    font-size:
+        1.45rem;
+
+    font-weight:
+        900;
+
+    color:
+        #ffffff;
+
+}
+
+
+.genre-content small {
+
+    font-size:
+        .88rem;
+
+    color:
+        #7f8da4;
+
+}
+
+
+/* =========================================================
+   NÚMERO
+   ========================================================= */
+
+.genre-number {
+
+    position:
+        absolute;
+
+    z-index:
+        3;
+
+    top:
+        17px;
+
+    right:
+        17px;
+
+    width:
+        31px;
+
+    height:
+        31px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        1px solid currentColor;
+
+    border-radius:
+        50%;
+
+    font-size:
+        .68rem;
+
+    font-weight:
+        900;
+
+    opacity:
+        .8;
+
+}
+
+
+/* =========================================================
+   HOVER
+   ========================================================= */
+
+.genre-card:hover {
+
+    transform:
+        translateY(-7px);
+
+    border-color:
+        currentColor;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(28,35,57,.98),
+            rgba(9,14,25,.98)
+        );
+
+    box-shadow:
+
+        0 15px 35px
+        rgba(0,0,0,.45),
+
+        0 0 25px
+        color-mix(
+            in srgb,
+            currentColor 25%,
+            transparent
+        );
+
+}
+
+
+.genre-card:hover .genre-icon {
+
+    transform:
+        scale(1.08)
+        rotate(-4deg);
+
+    background:
+        rgba(255,255,255,.10);
+
+    box-shadow:
+        0 0 25px
+        color-mix(
+            in srgb,
+            currentColor 40%,
+            transparent
+        );
+
+}
+
+
+/* =========================================================
+   SELECCIONADO
+   ========================================================= */
+
+.genre-card.selected {
+
+    border-color:
+        currentColor;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(28,35,55,.98),
+            rgba(9,14,25,.98)
+        );
+
+    box-shadow:
+
+        0 0 30px
+        color-mix(
+            in srgb,
+            currentColor 30%,
+            transparent
+        ),
+
+        inset 0 0 30px
+        rgba(255,255,255,.025);
+
+}
+
+
+.genre-card.selected .genre-icon {
+
+    background:
+        currentColor;
+
+    color:
+        #05070d;
+
+    box-shadow:
+        0 0 25px
+        currentColor;
+
+}
+
+
+/* =========================================================
+   COLORES
+   ========================================================= */
+
+.genre-accion {
+    color: #ff4d5a;
+}
+
+.genre-aventura {
+    color: #4db8ff;
+}
+
+.genre-puzzles {
+    color: #b56cff;
+}
+
+.genre-carreras {
+    color: #ff9f1c;
+}
+
+.genre-rpg {
+    color: #45d483;
+}
+
+.genre-estrategia {
+    color: #ffd43b;
+}
+
+.genre-terror {
+    color: #d94cff;
+}
+
+.genre-deportes {
+    color: #25d9d0;
+}
+
+
+/* =========================================================
+   PIE DE SELECCIÓN
+   ========================================================= */
+
+.selection-footer {
+
+    position:
+        relative;
+
+    z-index:
+        3;
+
+    max-width:
+        1050px;
+
+    margin:
+        0 auto;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    padding:
+        18px 25px;
+
+    border:
+        1px solid rgba(110,150,220,.16);
+
+    border-radius:
+        15px;
+
+    background:
+        rgba(7,11,20,.78);
+
+    backdrop-filter:
+        blur(15px);
+
+    box-shadow:
+        0 15px 40px rgba(0,0,0,.3);
+
+}
+
+
+/* CONTADOR */
+
+#selected-count {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        10px;
+
+    color:
+        #8e9db4;
+
+    font-size:
+        .85rem;
+
+}
+
+
+#selected-count::before {
+
+    content:
+        "✓";
+
+    width:
+        28px;
+
+    height:
+        28px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        1px solid rgba(0,200,255,.3);
+
+    border-radius:
+        50%;
+
+    color:
+        #00d9ff;
+
+    background:
+        rgba(0,200,255,.07);
+
+}
+
+
+/* =========================================================
+   BOTÓN SIGUIENTE
+   ========================================================= */
+
+.next-button {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    gap:
+        12px;
+
+    padding:
+        13px 25px;
+
+    border:
+        none;
+
+    border-radius:
+        10px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #6524df,
+            #00aeea
+        );
+
+    color:
+        white;
+
+    font-weight:
+        900;
+
+    cursor:
+        pointer;
+
+    box-shadow:
+        0 8px 25px
+        rgba(80,50,220,.25);
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+
+}
+
+
+.next-button:hover:not(:disabled) {
+
+    transform:
+        translateY(-3px);
+
+    box-shadow:
+        0 12px 30px
+        rgba(0,180,255,.3);
+
+}
+
+
+.next-button:disabled {
+
+    opacity:
+        .35;
+
+    cursor:
+        not-allowed;
+
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+footer {
+
+    padding:
+        30px;
+
+    text-align:
+        center;
+
+    background:
+        #03050a;
+
+    border-top:
+        1px solid rgba(87, 130, 200, 0.12);
+
+}
+
+
+footer p {
+
+    color:
+        #68758b;
+
+    font-size:
+        0.8rem;
+
+}
+
+
+/* =========================================================
+   RESPONSIVE TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .featured-games {
+
+        grid-template-columns:
+            repeat(3, 1fr);
+
+    }
+
+
+    .hero-controller {
+
+        opacity:
+            0.6;
+
+        right:
+            -10%;
+
+        width:
+            55%;
+
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+    .topbar {
+
+        padding:
+            0 20px;
+
+    }
+
+
+    .top-message {
+
+        display:
+            none;
+
+    }
+
+
+    .hero {
+
+        min-height:
+            650px;
+
+        padding:
+            70px 25px;
+
+    }
+
+
+    .hero-content {
+
+        width:
+            100%;
+
+        max-width:
+            600px;
+
+    }
+
+
+    .hero-controller {
+
+        opacity:
+            0.25;
+
+        right:
+            -20%;
+
+        width:
+            80%;
+
+    }
+
+
+    .hero h1 {
+
+        font-size:
+            3rem;
+
+    }
+
+
+    .featured-section {
+
+        padding:
+            60px 25px;
+
+    }
+
+
+    .featured-games {
+
+        grid-template-columns:
+            repeat(2, 1fr);
+
+    }
+
+
+    .section-title {
+
+        flex-direction:
+            column;
+
+        align-items:
+            flex-start;
+
+        gap:
+            10px;
+
+    }
+
+
+    .selection-section {
+
+        padding:
+            70px 25px;
+
+    }
+
+
+    .genre-grid {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+}
+
+
+/* =========================================================
+   MÓVIL
+   ========================================================= */
+
+@media (max-width: 520px) {
+
+    .hero {
+
+        min-height:
+            600px;
+
+        padding:
+            60px 20px;
+
+    }
+
+
+    .hero h1 {
+
+        font-size:
+            2.5rem;
+
+        letter-spacing:
+            -1px;
+
+    }
+
+
+    .hero p {
+
+        font-size:
+            0.95rem;
+
+    }
+
+
+    .btn-start {
+
+        width:
+            100%;
+
+        min-width:
+            0;
+
+    }
+
+
+    .featured-section {
+
+        padding:
+            50px 18px;
+
+    }
+
+
+    .featured-games {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .selection-section {
+
+        padding:
+            60px 18px;
+
+    }
+
+
+    .genre-card {
+
+        min-height:
+            125px;
+
+        padding:
+            18px;
+
+        gap:
+            14px;
+
+    }
+
+
+    .genre-icon {
+
+        min-width:
+            62px;
+
+        width:
+            62px;
+
+        height:
+            62px;
+
+        font-size:
+            2.3rem;
+
+    }
+
+
+    .genre-content strong {
+
+        font-size:
+            1.2rem;
+
+    }
+
+
+    .genre-content small {
+
+        font-size:
+            0.78rem;
+
+    }
+
+
+    .selection-footer {
+
+        flex-direction:
+            column;
+
+        gap:
+            15px;
+
+        align-items:
+            stretch;
+
+        text-align:
+            center;
+
+    }
+
+
+    .next-button {
+
+        justify-content:
+            center;
+
+    }
+
+}

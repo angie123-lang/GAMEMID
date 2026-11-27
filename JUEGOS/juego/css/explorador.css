@@ -1,0 +1,1040 @@
+/* =========================================================
+   GAMEMIND - EXPLORADOR 3D
+   ========================================================= */
+
+
+/* =========================================================
+   CONTENEDOR PRINCIPAL
+   ========================================================= */
+
+.explorador-3d {
+
+    position: relative;
+
+    width: 100%;
+
+    height: 720px;
+
+    overflow: hidden;
+
+    border-radius: 24px;
+
+    background:
+        #07120d;
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.55),
+
+        inset 0 0 80px
+        rgba(0, 0, 0, 0.45);
+
+}
+
+
+/* =========================================================
+   ESCENA THREE.JS
+   ========================================================= */
+
+#escena-3d {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+}
+
+
+#escena-3d canvas {
+
+    display: block;
+
+    width: 100% !important;
+
+    height: 100% !important;
+
+}
+
+
+/* =========================================================
+   HUD SUPERIOR
+   ========================================================= */
+
+.hud-3d {
+
+    position: absolute;
+
+    z-index: 20;
+
+    top: 18px;
+
+    left: 18px;
+
+    right: 18px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 22px;
+
+    padding: 14px 18px;
+
+    border-radius: 16px;
+
+    background:
+        rgba(4, 13, 10, 0.78);
+
+    border:
+        1px solid
+        rgba(127, 255, 212, 0.16);
+
+    box-shadow:
+        0 12px 30px
+        rgba(0, 0, 0, 0.3);
+
+    backdrop-filter:
+        blur(14px);
+
+    -webkit-backdrop-filter:
+        blur(14px);
+
+    color: #ffffff;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+}
+
+
+/* =========================================================
+   TÍTULO DEL HUD
+   ========================================================= */
+
+.hud-titulo {
+
+    flex-shrink: 0;
+
+    font-size: 20px;
+
+    font-weight: 900;
+
+    letter-spacing: 1.5px;
+
+    color:
+        #7fffd4;
+
+    text-shadow:
+        0 0 15px
+        rgba(127, 255, 212, 0.35);
+
+}
+
+
+/* =========================================================
+   INFORMACIÓN DEL JUGADOR
+   ========================================================= */
+
+.hud-info {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+    flex-wrap: wrap;
+
+    font-size: 14px;
+
+}
+
+
+.hud-info span {
+
+    white-space: nowrap;
+
+    color:
+        rgba(255, 255, 255, 0.9);
+
+}
+
+
+.hud-info strong {
+
+    color:
+        #7fffd4;
+
+    font-size: 15px;
+
+}
+
+
+/* =========================================================
+   OBJETIVO
+   ========================================================= */
+
+.objetivo-3d {
+
+    margin-left: auto;
+
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    background:
+        rgba(127, 255, 212, 0.07);
+
+    border:
+        1px solid
+        rgba(127, 255, 212, 0.14);
+
+    color:
+        #e8fff5;
+
+    font-size: 12px;
+
+    line-height: 1.4;
+
+    text-align: right;
+
+}
+
+
+/* =========================================================
+   CONTROLES
+   ========================================================= */
+
+.controles-3d {
+
+    position: absolute;
+
+    z-index: 20;
+
+    left: 50%;
+
+    bottom: 18px;
+
+    transform:
+        translateX(-50%);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 10px 18px;
+
+    border-radius: 12px;
+
+    background:
+        rgba(0, 0, 0, 0.72);
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.1);
+
+    color:
+        rgba(255, 255, 255, 0.8);
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+
+    box-shadow:
+        0 10px 25px
+        rgba(0, 0, 0, 0.35);
+
+    backdrop-filter:
+        blur(10px);
+
+    -webkit-backdrop-filter:
+        blur(10px);
+
+}
+
+
+.controles-3d span:first-child {
+
+    color:
+        #7fffd4;
+
+    font-weight: 900;
+
+    letter-spacing: 2px;
+
+}
+
+
+/* =========================================================
+   PANEL DE VICTORIA
+   ========================================================= */
+
+.victoria-3d {
+
+    position: absolute;
+
+    z-index: 100;
+
+    inset: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 30px;
+
+    background:
+        rgba(0, 0, 0, 0.7);
+
+    backdrop-filter:
+        blur(9px);
+
+    -webkit-backdrop-filter:
+        blur(9px);
+
+    animation:
+        aparecerVictoria
+        0.4s
+        ease
+        forwards;
+
+}
+
+
+/* =========================================================
+   PANEL INTERNO
+   ========================================================= */
+
+.victoria-panel {
+
+    width:
+        min(500px, 100%);
+
+    padding:
+        40px;
+
+    text-align:
+        center;
+
+    border-radius:
+        24px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #10251c,
+            #07100c
+        );
+
+    border:
+        1px solid
+        rgba(127, 255, 212, 0.3);
+
+    box-shadow:
+        0 30px 80px
+        rgba(0, 0, 0, 0.7);
+
+    color:
+        white;
+
+    animation:
+        subirVictoria
+        0.5s
+        ease
+        forwards;
+
+}
+
+
+/* =========================================================
+   ICONO VICTORIA
+   ========================================================= */
+
+.victoria-icono {
+
+    font-size:
+        68px;
+
+    line-height:
+        1;
+
+    margin-bottom:
+        12px;
+
+    animation:
+        victoriaBrillo
+        1.5s
+        ease-in-out
+        infinite
+        alternate;
+
+}
+
+
+/* =========================================================
+   TÍTULO VICTORIA
+   ========================================================= */
+
+.victoria-panel h2 {
+
+    margin:
+        12px 0;
+
+    font-size:
+        30px;
+
+    font-weight:
+        900;
+
+    color:
+        #7fffd4;
+
+    text-shadow:
+        0 0 18px
+        rgba(127, 255, 212, 0.3);
+
+}
+
+
+/* =========================================================
+   DESCRIPCIÓN
+   ========================================================= */
+
+.victoria-panel p {
+
+    margin:
+        0 auto 22px;
+
+    max-width:
+        420px;
+
+    color:
+        #c7d9d1;
+
+    line-height:
+        1.6;
+
+}
+
+
+/* =========================================================
+   RECOMPENSAS
+   ========================================================= */
+
+.recompensas {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    flex-wrap:
+        wrap;
+
+    gap:
+        12px;
+
+    margin:
+        24px 0;
+
+}
+
+
+.recompensas span {
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    padding:
+        10px 15px;
+
+    border-radius:
+        10px;
+
+    background:
+        rgba(
+            127,
+            255,
+            212,
+            0.08
+        );
+
+    border:
+        1px solid
+        rgba(
+            127,
+            255,
+            212,
+            0.2
+        );
+
+    color:
+        #dffcf1;
+
+    font-size:
+        13px;
+
+    font-weight:
+        700;
+
+}
+
+
+/* =========================================================
+   BOTÓN SIGUIENTE NIVEL
+   ========================================================= */
+
+.victoria-panel button {
+
+    border:
+        none;
+
+    padding:
+        14px 25px;
+
+    border-radius:
+        12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #00c896,
+            #00a878
+        );
+
+    color:
+        #ffffff;
+
+    font-size:
+        14px;
+
+    font-weight:
+        900;
+
+    letter-spacing:
+        0.5px;
+
+    cursor:
+        pointer;
+
+    box-shadow:
+        0 10px 30px
+        rgba(
+            0,
+            200,
+            150,
+            0.2
+        );
+
+    transition:
+        transform
+        0.25s ease,
+
+        box-shadow
+        0.25s ease,
+
+        filter
+        0.25s ease;
+
+}
+
+
+.victoria-panel button:hover {
+
+    transform:
+        translateY(-3px);
+
+    box-shadow:
+        0 15px 35px
+        rgba(
+            0,
+            200,
+            150,
+            0.32
+        );
+
+    filter:
+        brightness(1.08);
+
+}
+
+
+.victoria-panel button:active {
+
+    transform:
+        translateY(0);
+
+}
+
+
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
+
+@keyframes victoriaBrillo {
+
+    from {
+
+        transform:
+            scale(0.95)
+            rotate(-3deg);
+
+    }
+
+    to {
+
+        transform:
+            scale(1.08)
+            rotate(3deg);
+
+    }
+
+}
+
+
+@keyframes aparecerVictoria {
+
+    from {
+
+        opacity:
+            0;
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+    }
+
+}
+
+
+@keyframes subirVictoria {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            translateY(30px)
+            scale(0.96);
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .explorador-3d {
+
+        height:
+            650px;
+
+    }
+
+
+    .hud-3d {
+
+        flex-wrap:
+            wrap;
+
+        gap:
+            10px;
+
+    }
+
+
+    .hud-titulo {
+
+        width:
+            100%;
+
+    }
+
+
+    .objetivo-3d {
+
+        width:
+            100%;
+
+        margin-left:
+            0;
+
+        text-align:
+            left;
+
+    }
+
+}
+
+
+/* =========================================================
+   MÓVIL
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .explorador-3d {
+
+        height:
+            580px;
+
+        border-radius:
+            16px;
+
+    }
+
+
+    .hud-3d {
+
+        top:
+            10px;
+
+        left:
+            10px;
+
+        right:
+            10px;
+
+        padding:
+            10px 12px;
+
+        border-radius:
+            12px;
+
+    }
+
+
+    .hud-titulo {
+
+        font-size:
+            16px;
+
+    }
+
+
+    .hud-info {
+
+        gap:
+            8px;
+
+        font-size:
+            11px;
+
+    }
+
+
+    .hud-info strong {
+
+        font-size:
+            12px;
+
+    }
+
+
+    .objetivo-3d {
+
+        font-size:
+            11px;
+
+        padding:
+            7px 9px;
+
+    }
+
+
+    .controles-3d {
+
+        bottom:
+            10px;
+
+        padding:
+            8px 11px;
+
+        gap:
+            7px;
+
+        font-size:
+            10px;
+
+    }
+
+
+    .victoria-3d {
+
+        padding:
+            15px;
+
+    }
+
+
+    .victoria-panel {
+
+        padding:
+            28px 20px;
+
+        border-radius:
+            18px;
+
+    }
+
+
+    .victoria-icono {
+
+        font-size:
+            52px;
+
+    }
+
+
+    .victoria-panel h2 {
+
+        font-size:
+            23px;
+
+    }
+
+
+    .victoria-panel p {
+
+        font-size:
+            13px;
+
+    }
+
+
+    .recompensas {
+
+        gap:
+            8px;
+
+    }
+
+
+    .recompensas span {
+
+        font-size:
+            11px;
+
+        padding:
+            8px 10px;
+
+    }
+
+
+    .victoria-panel button {
+
+        width:
+            100%;
+
+        padding:
+            13px 15px;
+
+        font-size:
+            12px;
+
+    }
+
+}
+
+
+/* =========================================================
+   MÓVIL PEQUEÑO
+   ========================================================= */
+
+@media (max-width: 450px) {
+
+    .explorador-3d {
+
+        height:
+            500px;
+
+    }
+
+
+    .hud-info {
+
+        display:
+            grid;
+
+        grid-template-columns:
+            repeat(2, 1fr);
+
+        width:
+            100%;
+
+    }
+
+
+    .controles-3d span:nth-child(2),
+    .controles-3d span:nth-child(4) {
+
+        display:
+            none;
+
+    }
+
+}
+/* =========================================================
+   BARRA SUPERIOR DEL HUD
+========================================================= */
+
+.explorador-3d .hud-superior {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+
+/* =========================================================
+   BOTÓN SALIR
+========================================================= */
+
+.explorador-3d .btn-salir-juego {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(20, 20, 30, 0.85);
+    color: white;
+
+    padding: 10px 18px;
+
+    border-radius: 10px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.explorador-3d .btn-salir-juego:hover {
+    transform: translateY(-2px);
+    background: rgba(180, 40, 60, 0.9);
+}
+
+
+/* =========================================================
+   DIFICULTAD
+========================================================= */
+
+.explorador-3d .hud-dificultad {
+    margin-top: 8px;
+
+    display: inline-block;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    background: rgba(0, 0, 0, 0.45);
+
+    color: white;
+
+    font-size: 13px;
+}
+
+.explorador-3d .hud-dificultad strong {
+    margin-left: 4px;
+}
+
+
+/* =========================================================
+   BOTONES SECUNDARIOS
+========================================================= */
+
+.explorador-3d .btn-secundario-juego {
+    margin-top: 10px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    color: white;
+}
+
+
+/* =========================================================
+   BOTONES DE SALIDA
+========================================================= */
+
+.explorador-3d .botones-salida {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+
+/* =========================================================
+   ANIMACIÓN DEL MENSAJE
+========================================================= */
+
+.explorador-3d .victoria-3d {
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
+}
+
+.explorador-3d .victoria-3d.mostrar {
+    opacity: 1;
+
+    visibility: visible;
+
+    pointer-events: auto;
+}

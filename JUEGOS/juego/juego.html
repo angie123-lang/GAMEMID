@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>GameMind - Juego</title>
+
+    <!-- CSS GENERAL -->
+    <link
+        rel="stylesheet"
+        href="css/juego.css"
+    >
+
+    <!-- CSS DEL EXPLORADOR -->
+    <link
+        rel="stylesheet"
+        href="css/explorador.css"
+    >
+
+    <!-- THREE.JS -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+
+</head>
+
+
+<body>
+
+<main class="juego-page">
+
+
+    <!-- =========================================
+         BARRA SUPERIOR
+    ========================================== -->
+
+    <nav class="top-bar">
+
+        <a
+            href="home.html"
+            class="btn-volver"
+        >
+            ← Volver a juegos
+        </a>
+
+
+        <div class="logo">
+            🎮 GAMEMIND
+        </div>
+
+    </nav>
+
+
+
+    <!-- =========================================
+         PRESENTACIÓN DEL JUEGO
+    ========================================== -->
+
+    <section class="juego-presentacion">
+
+
+        <div class="juego-portada">
+
+            <img
+                id="juego-imagen"
+                src=""
+                alt="Portada del juego"
+            >
+
+            <div class="portada-overlay"></div>
+
+        </div>
+
+
+
+        <div class="juego-info-principal">
+
+
+            <span
+                id="juego-dificultad"
+                class="juego-dificultad"
+            >
+                Cargando...
+            </span>
+
+
+            <h1 id="juego-nombre">
+                Cargando juego...
+            </h1>
+
+
+            <p
+                id="juego-descripcion"
+                class="juego-descripcion"
+            >
+                Preparando tu aventura...
+            </p>
+
+
+
+            <!-- ESTADÍSTICAS -->
+
+            <div class="juego-estadisticas">
+
+
+                <div class="estadistica">
+
+                    <span class="estadistica-icono">
+                        🎯
+                    </span>
+
+                    <div>
+
+                        <strong id="juego-niveles">
+                            0
+                        </strong>
+
+                        <small>
+                            Niveles
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="estadistica">
+
+                    <span class="estadistica-icono">
+                        🏆
+                    </span>
+
+                    <div>
+
+                        <strong id="juego-xp">
+                            0
+                        </strong>
+
+                        <small>
+                            XP
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="estadistica">
+
+                    <span class="estadistica-icono">
+                        🎮
+                    </span>
+
+                    <div>
+
+                        <strong id="juego-genero">
+                            -
+                        </strong>
+
+                        <small>
+                            Género
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- BOTÓN -->
+
+            <button
+                id="btn-comenzar"
+                class="btn-comenzar"
+                type="button"
+            >
+                🎮 Comenzar juego
+            </button>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================
+         ÁREA DEL JUEGO
+    ========================================== -->
+
+    <section class="zona-juego">
+
+
+        <div class="zona-juego-header">
+
+            <div>
+
+                <span class="mini-label">
+                    ÁREA DE JUEGO
+                </span>
+
+                <h2>
+                    🎮 ¡Prepárate para jugar!
+                </h2>
+
+            </div>
+
+
+
+            <button
+                id="btn-pantalla-completa"
+                class="btn-pantalla-completa"
+                type="button"
+            >
+                ⛶ Pantalla completa
+            </button>
+
+        </div>
+
+
+
+        <!-- CONTENEDOR DEL JUEGO -->
+
+        <div
+            id="game-container"
+            class="game-container"
+        >
+
+
+            <div
+                id="mensaje-inicial"
+                class="mensaje-inicial"
+            >
+
+                <div class="game-icon">
+                    🕹️
+                </div>
+
+
+                <h3>
+                    Tu aventura está por comenzar
+                </h3>
+
+
+                <p>
+
+                    Presiona
+
+                    <strong>
+                        "Comenzar juego"
+                    </strong>
+
+                    para iniciar.
+
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =========================================
+         MENSAJE DE ERROR
+    ========================================== -->
+
+    <div
+        id="mensaje-error"
+        class="mensaje-error"
+    ></div>
+
+
+</main>
+
+
+
+<!-- JAVASCRIPT PRINCIPAL -->
+
+<script src="js/juego.js"></script>
+
+
+</body>
+
+</html>

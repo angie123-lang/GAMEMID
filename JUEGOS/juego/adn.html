@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>GameMind - ADN del Jugador</title>
+
+    <link
+        rel="stylesheet"
+        href="css/adn.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         FONDO GAMING / TERROR
+         
+         El fondo y la imagen se manejarán desde adn.css
+         No es necesario colocar aquí ninguna imagen.
+    ====================================================== -->
+
+    <div class="gaming-background">
+
+        <!-- NIEBLA -->
+
+        <div class="fog fog-1"></div>
+
+        <div class="fog fog-2"></div>
+
+        <div class="fog fog-3"></div>
+
+
+        <!-- LUCES AMBIENTALES -->
+
+        <div class="red-light light-1"></div>
+
+        <div class="red-light light-2"></div>
+
+        <div class="purple-light light-3"></div>
+
+
+        <!-- PARTÍCULAS -->
+
+        <div class="particle particle-1">✦</div>
+
+        <div class="particle particle-2">✦</div>
+
+        <div class="particle particle-3">•</div>
+
+        <div class="particle particle-4">•</div>
+
+        <div class="particle particle-5">✧</div>
+
+        <div class="particle particle-6">•</div>
+
+
+        <!-- ELEMENTOS DE AMBIENTE -->
+
+        <div class="horror-symbol symbol-1">
+            ☠
+        </div>
+
+        <div class="horror-symbol symbol-2">
+            ◈
+        </div>
+
+
+        <!-- ESCANEO DE PANTALLA -->
+
+        <div class="screen-scan"></div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         DECORACIÓN LATERAL IZQUIERDA
+    ====================================================== -->
+
+    <div class="gaming-decoration decoration-left">
+
+        <span class="decoration-number">
+            01
+        </span>
+
+        <span>
+            ◈
+        </span>
+
+        <span>
+            ✦
+        </span>
+
+        <span class="decoration-number">
+            02
+        </span>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         DECORACIÓN LATERAL DERECHA
+    ====================================================== -->
+
+    <div class="gaming-decoration decoration-right">
+
+        <span class="decoration-number">
+            03
+        </span>
+
+        <span>
+            ✦
+        </span>
+
+        <span>
+            ◈
+        </span>
+
+        <span class="decoration-number">
+            04
+        </span>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         CONTENEDOR PRINCIPAL
+    ====================================================== -->
+
+    <main class="container">
+
+
+        <!-- =================================================
+             CABECERA
+        ================================================== -->
+
+        <header class="header">
+
+
+            <!-- INDICADOR DE PASO -->
+
+            <div class="step-indicator">
+
+                <span class="step-dot"></span>
+
+                PASO 2 · ADN DEL JUGADOR
+
+            </div>
+
+
+
+            <!-- TÍTULO -->
+
+            <h1>
+                Tu ADN de Jugador
+            </h1>
+
+
+
+            <!-- DESCRIPCIÓN -->
+
+            <p>
+
+                Ajustemos tus preferencias para crear
+                una experiencia de juego personalizada.
+
+            </p>
+
+
+
+            <!-- LÍNEA DECORATIVA -->
+
+            <div class="header-line">
+
+                <span></span>
+
+            </div>
+
+
+        </header>
+
+
+
+        <!-- =================================================
+             FORMULARIO
+        ================================================== -->
+
+        <form id="form-dna">
+
+
+
+            <!-- =================================================
+                 ESTILO DE JUEGO
+            ================================================== -->
+
+            <fieldset class="dna-fieldset">
+
+
+                <legend>
+
+                    <span class="legend-icon">
+                        ◈
+                    </span>
+
+                    Estilo de Juego
+
+                </legend>
+
+
+
+                <!-- RITMO DE JUEGO -->
+
+                <div class="slider-group">
+
+
+                    <label>
+                        Ritmo de Juego
+                    </label>
+
+
+                    <div class="slider-container">
+
+
+                        <span>
+                            Relajado
+                        </span>
+
+
+                        <input
+                            type="range"
+                            id="dna-ritmo"
+                            min="1"
+                            max="5"
+                            value="3"
+                        >
+
+
+                        <span>
+                            Frenético
+                        </span>
+
+
+                    </div>
+
+
+                    <div
+                        id="ritmo-value"
+                        class="slider-value"
+                    >
+
+                        Equilibrado
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- FOCO DEL JUEGO -->
+
+                <div class="slider-group">
+
+
+                    <label>
+                        Foco del Juego
+                    </label>
+
+
+                    <div class="slider-container">
+
+
+                        <span>
+                            Historia
+                        </span>
+
+
+                        <input
+                            type="range"
+                            id="dna-foco"
+                            min="1"
+                            max="5"
+                            value="3"
+                        >
+
+
+                        <span>
+                            Gameplay
+                        </span>
+
+
+                    </div>
+
+
+                    <div
+                        id="foco-value"
+                        class="slider-value"
+                    >
+
+                        Mixto
+
+                    </div>
+
+
+                </div>
+
+
+            </fieldset>
+
+
+
+            <!-- =================================================
+                 ESTADO DE ÁNIMO
+            ================================================== -->
+
+            <fieldset class="dna-fieldset">
+
+
+                <legend>
+
+                    <span class="legend-icon">
+                        ◉
+                    </span>
+
+                    ¿Qué buscas hoy?
+
+                </legend>
+
+
+                <p>
+
+                    Tu estado de ánimo también influirá
+                    en las recomendaciones.
+
+                </p>
+
+
+
+                <div
+                    class="tags-container"
+                    id="dna-tags"
+                >
+
+
+                    <!-- RETO -->
+
+                    <button
+                        type="button"
+                        class="tag-btn"
+                        data-tag="reto"
+                    >
+
+                        <span class="tag-icon">
+                            ⚔️
+                        </span>
+
+                        <span>
+                            Quiero un reto
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- COMPETITIVO -->
+
+                    <button
+                        type="button"
+                        class="tag-btn"
+                        data-tag="competitivo"
+                    >
+
+                        <span class="tag-icon">
+                            🏆
+                        </span>
+
+                        <span>
+                            Competitivo
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- EXPLORAR -->
+
+                    <button
+                        type="button"
+                        class="tag-btn"
+                        data-tag="explorar"
+                    >
+
+                        <span class="tag-icon">
+                            🗺️
+                        </span>
+
+                        <span>
+                            Explorar
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- PENSAR -->
+
+                    <button
+                        type="button"
+                        class="tag-btn"
+                        data-tag="pensar"
+                    >
+
+                        <span class="tag-icon">
+                            🧠
+                        </span>
+
+                        <span>
+                            Pensar
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- DESCONECTAR -->
+
+                    <button
+                        type="button"
+                        class="tag-btn"
+                        data-tag="relajarse"
+                    >
+
+                        <span class="tag-icon">
+                            🌙
+                        </span>
+
+                        <span>
+                            Desconectar
+                        </span>
+
+                    </button>
+
+
+                </div>
+
+
+            </fieldset>
+
+
+
+            <!-- =================================================
+                 EXCLUSIONES
+            ================================================== -->
+
+            <fieldset
+                class="dna-fieldset exclusion-fieldset"
+            >
+
+
+                <legend>
+
+                    <span class="legend-icon danger-icon">
+                        ⚠
+                    </span>
+
+                    Exclusiones
+
+                </legend>
+
+
+                <p>
+
+                    Selecciona los géneros que no quieres
+                    que aparezcan en tu catálogo.
+
+                </p>
+
+
+
+                <div
+                    class="tags-container"
+                    id="dna-exclusiones"
+                >
+
+
+                    <!-- TERROR -->
+
+                    <button
+                        type="button"
+                        class="tag-btn tag-exclude"
+                        data-exclude="terror"
+                    >
+
+                        <span class="tag-icon">
+                            👻
+                        </span>
+
+                        <span>
+                            Terror
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- DEPORTES -->
+
+                    <button
+                        type="button"
+                        class="tag-btn tag-exclude"
+                        data-exclude="deportes"
+                    >
+
+                        <span class="tag-icon">
+                            ⚽
+                        </span>
+
+                        <span>
+                            Deportes
+                        </span>
+
+                    </button>
+
+
+                </div>
+
+
+            </fieldset>
+
+
+
+            <!-- =================================================
+                 BOTÓN ARMAR CATÁLOGO
+            ================================================== -->
+
+            <button
+                type="submit"
+                class="btn-primary"
+            >
+
+                <span class="button-icon">
+                    🎮
+                </span>
+
+
+                <span>
+                    Armar mi catálogo
+                </span>
+
+
+                <span class="button-arrow">
+                    →
+                </span>
+
+            </button>
+
+
+        </form>
+
+
+
+        <!-- =================================================
+             VOLVER A SELECCIÓN
+        ================================================== -->
+
+        <a
+            href="index.html"
+            class="back-link"
+        >
+
+            <span>
+                ←
+            </span>
+
+            Volver a seleccionar géneros
+
+        </a>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script src="js/adn.js"></script>
+
+
+</body>
+
+</html>
